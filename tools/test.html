@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{width:1280px;height:720px;display:block}</style></head>
+<body><canvas id="c"></canvas>
+<script type="module">
+window.__capture = true;
+import { Stage, parseBeat, warnings } from '../js/engine.js';
+import { SECTIONS } from '../js/stories/index.js';
+const stories = (await Promise.all(SECTIONS.map(s => import('../js/stories/' + s.file)))).flatMap((m, i) => m.default.map(st => ({ ...st, section: SECTIONS[i].id })));
+const stage = new Stage(document.getElementById('c'));
+let cur = null;
+window.list = () => stories.map(s => ({ id: s.id, n: s.beats.length, section: s.section, thumb: s.thumb }));
+window.renderAt = (id, bi, t, shot) => {
+  const s = stories.find(x => x.id === id); const b = s.beats[bi]; const beat = parseBeat(b[0], b[1]);
+  const d = Math.max(5, b[1].split(/\s+/).length / 2.6 + 1.2);
+  const key = id + ':' + bi; if (cur !== key) { stage.load(beat, id, bi); cur = key; }
+  stage.update(t * d, d); if (shot !== 'norender') stage.render();
+  return shot ? document.getElementById('c').toDataURL('image/jpeg', .85) : null;
+};
+window.getWarnings = () => [...warnings];
+window.ready = true;
+</script></body></html>

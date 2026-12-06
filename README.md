@@ -1,0 +1,69 @@
+# Blocky Bible Stories
+
+<img src="assets/tribute.png" alt="Portrait of Mamdouh Kastour" width="120" align="left" style="margin-right:16px">
+
+*In tribute to my father,*
+**Mamdouh Kastour** (1950–2020)
+
+Photo: Kastour family. All rights reserved; the portrait is not covered by this project's licence (see `NOTICE.md`).
+<br clear="left">
+
+---
+
+165 Bible stories, from Creation to the new Jerusalem, told as animated blocky 3D scenes with narration and captions. Every story plays live in the browser; nothing has to be installed.
+
+**Open the website:** https://amira-m-kastour.github.io/blocky-bible-stories/
+
+## What is inside
+
+| Section | Stories |
+| --- | --- |
+| Creation to Babel (Genesis 1–11) | 5 |
+| The Patriarchs (Genesis 12–50) | 20 |
+| Exodus and the Wilderness | 13 |
+| Joshua, Judges and Ruth | 8 |
+| Kings and Kingdom | 28 |
+| Prophets, Exile and Return | 15 |
+| Deuterocanonical Stories | 5 |
+| The Birth of Jesus | 9 |
+| Ministry and Miracles | 23 |
+| The Parables | 16 |
+| Passion and Resurrection | 12 |
+| Acts and Revelation | 11 |
+| **Total** | **165** |
+
+David and Goliath also has a fully rendered short film (`assets/david-and-goliath.mp4`).
+
+## How it works
+
+- `js/engine.js` builds each scene from blocks with [three.js](https://threejs.org): 30 settings (fields, rivers, Egypt, Babylon, the temple, a stable, the sea and more), original blocky characters and animals, props such as the ark, boats and the walls of Jericho, and effects such as rain, fire, the parting sea and light from heaven.
+- `js/stories/*.js` holds the stories. Each story is a list of scenes, and each scene is one line that names the setting, the cast and what they do, the props, the effects and the camera, followed by the narration:
+
+  ```js
+  ['shore | Moses:prophet:raise | | part, wind | wide',
+   'Moses stretched out his hand over the sea, and the Lord drove the waters back with a strong wind.'],
+  ```
+
+- `js/app.js` runs the library and the player. Narration uses the browser's own voice (Web Speech API), so it works offline once the page has loaded; captions are always available.
+
+## Depiction choices
+
+The series is made for families. God is shown as light, cloud, fire or a voice, never as a figure. Violence happens offscreen or at a distance, with no blood. The crucifixion is shown as three empty crosses on a darkened hill. A few passages whose central event cannot be softened for children are not included.
+
+## Run it locally
+
+Any static web server works, for example:
+
+```sh
+python3 -m http.server 8000
+```
+
+then open http://localhost:8000. Opening `index.html` directly from disk will not work, because browsers block JavaScript modules on `file://` pages.
+
+## Adding or editing a story
+
+Edit a file in `js/stories/`. The names you can use for settings, roles, props, effects, actions and camera moves are listed at the top of each section in `js/engine.js` (`SETS`, `ROLE`, `GROUP`, `ANIMAL`, `P`, `FX_NAMES`, `ACTIONS`). `tools/shoot.py check` runs every scene in a headless browser and reports anything unknown.
+
+## Licence
+
+The code and story text are released under the MIT licence (`LICENSE`). three.js is MIT-licensed by its authors. The portrait of Mamdouh Kastour is excluded (`NOTICE.md`).
