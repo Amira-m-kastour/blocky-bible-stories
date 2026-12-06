@@ -1,35 +1,104 @@
-// Blocky Bible Stories: library, player and narration.
+// Blocky Bible Stories: library, player and narration, in English and Arabic.
 import { SECTIONS } from './stories/index.js';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const stripTashkeel = s => s.replace(/[ً-ْٰـ]/g, '');
+const normAr = s => stripTashkeel(s).replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
+const arNum = n => Number(n).toLocaleString('ar-EG');
 
-// ------------------------------------------------------------ load stories
+// ------------------------------------------------------------ language
+const params = new URLSearchParams(location.search);
+let lang = params.get('lang') || (() => { try { return localStorage.getItem('bbs-lang'); } catch (e) { return null; } })() || ((navigator.language || '').startsWith('ar') ? 'ar' : 'en');
+if (!['en', 'ar'].includes(lang)) lang = 'en';
+
+const SEC_AR = {
+  beginnings: ['من الخليقة إلى بابل', 'التكوين ١–١١'], patriarchs: ['الآباء', 'التكوين ١٢–٥٠'], exodus: ['الخروج والبرية', 'الخروج، العدد'],
+  conquest: ['يشوع والقضاة وراعوث', 'يشوع، القضاة، راعوث'], kingdom: ['الملوك والمملكة', 'صموئيل، الملوك، أخبار الأيام'],
+  prophets: ['الأنبياء والسبي والعودة', 'من إشعياء إلى نحميا، وأيوب'], deuterocanon: ['الأسفار القانونية الثانية', 'طوبيا، يهوديت، دانيال ١٣–١٤، المكابيين'],
+  nativity: ['ميلاد يسوع', 'متى ١–٢، لوقا ١–٢'], ministry: ['الخدمة والمعجزات', 'الأناجيل'], parables: ['الأمثال', 'الأناجيل'],
+  passion: ['الآلام والقيامة', 'الأناجيل، أعمال الرسل ١'], church: ['أعمال الرسل والرؤيا', 'أعمال الرسل، الرؤيا'],
+};
+const UI = {
+  en: {
+    title: 'Blocky Bible Stories · In tribute to Mamdouh Kastour', brand: 'Blocky Bible Stories', navStories: 'Stories', navFilm: 'Film', navTribute: 'Tribute', langBtn: 'العربية',
+    eyebrow: 'In tribute', h1: 'In tribute to my father,<br><span>Mamdouh Kastour</span> <em>(1950–2020)</em>',
+    lead: 'The stories he loved, from the first light of Creation to the river of life in the new Jerusalem, retold in blocks for every generation of our family.',
+    begin: 'Begin at the beginning', browse: n => `Browse all ${n} stories`,
+    filmEyebrow: 'Featured film', filmTitle: 'David and Goliath', filmText: 'A fully rendered short film with narration and music, 52 seconds. Every other story in the library plays live in your browser.',
+    library: 'The Library', search: 'Search stories, people or books', all: 'All', ot: 'Old Testament', nt: 'New Testament', empty: 'No stories match your search.',
+    count: n => `${n} ${n === 1 ? 'story' : 'stories'}`, mins: n => `${n} min`, film: 'Film',
+    foot: 'In tribute to my father, Mamdouh Kastour (1950–2020).', footSmall: 'Story retellings follow the Bible; scenes are original blocky artwork. Portrait © the Kastour family.',
+    end: 'The end', again: 'Watch again', next: t => 'Next: ' + t, mem: 'In tribute to Mamdouh Kastour (1950–2020)', tap: 'Tap play to start with sound',
+    aBack: 'Back to library', aPrev: 'Previous scene', aNext: 'Next scene', aPlay: 'Play', aPause: 'Pause', aVoice: 'Narration', aCC: 'Captions', aAuto: 'Play the next story automatically', aFs: 'Full screen', scene: n => 'Scene ' + n,
+  },
+  ar: {
+    title: 'قصص الكتاب المقدس بالمكعبات · إهداءً إلى ممدوح قسطور', brand: 'قصص الكتاب المقدس بالمكعبات', navStories: 'القصص', navFilm: 'الفيلم', navTribute: 'الإهداء', langBtn: 'English',
+    eyebrow: 'إهداء', h1: 'إهداءً إلى أبي،<br><span>ممدوح قسطور</span> <em>(١٩٥٠–٢٠٢٠)</em>',
+    lead: 'القصص التي أحبها، من أول نور في الخليقة إلى نهر الحياة في أورشليم الجديدة، نرويها بالمكعبات لكل أجيال عائلتنا.',
+    begin: 'ابدأ من البداية', browse: n => `تصفّح القصص كلها (${arNum(n)})`,
+    filmEyebrow: 'الفيلم المميز', filmTitle: 'داود وجليات', filmText: 'فيلم قصير كامل بالتعليق الصوتي العربي والموسيقى، مدته دقيقة واحدة. أما بقية القصص فتُعرض مباشرة في متصفحك.',
+    library: 'المكتبة', search: 'ابحث عن قصة أو شخص أو سفر', all: 'الكل', ot: 'العهد القديم', nt: 'العهد الجديد', empty: 'لا توجد قصص مطابقة لبحثك.',
+    count: n => n === 1 ? 'قصة واحدة' : n === 2 ? 'قصتان' : n <= 10 ? `${arNum(n)} قصص` : `${arNum(n)} قصة`,
+    mins: n => n === 1 ? 'دقيقة' : n === 2 ? 'دقيقتان' : `${arNum(n)} دقائق`, film: 'فيلم',
+    foot: 'إهداءً إلى أبي، ممدوح قسطور (١٩٥٠–٢٠٢٠).', footSmall: 'القصص مأخوذة من الكتاب المقدس، والمشاهد رسوم مكعبات أصلية. الصورة © عائلة قسطور.',
+    end: 'النهاية', again: 'شاهد مرة أخرى', next: t => 'القصة التالية: ' + t, mem: 'إهداءً إلى ممدوح قسطور (١٩٥٠–٢٠٢٠)', tap: 'اضغط زر التشغيل للبدء بالصوت',
+    aBack: 'العودة إلى المكتبة', aPrev: 'المشهد السابق', aNext: 'المشهد التالي', aPlay: 'تشغيل', aPause: 'إيقاف مؤقت', aVoice: 'الراوي', aCC: 'الترجمة المكتوبة', aAuto: 'تشغيل القصة التالية تلقائيًا', aFs: 'ملء الشاشة', scene: n => 'المشهد ' + arNum(n),
+  },
+};
+const T = k => UI[lang][k];
+
+// ------------------------------------------------------------ load stories (English scenes + Arabic text)
 const modules = await Promise.all(SECTIONS.map(s => import('./stories/' + s.file)));
 const STORIES = [];
 modules.forEach((m, i) => m.default.forEach(st => STORIES.push({ ...st, section: SECTIONS[i] })));
 const byId = new Map(STORIES.map(s => [s.id, s]));
-$('#count').textContent = STORIES.length;
+let arLoaded = false;
+async function loadArabic() {
+  if (arLoaded) return; const mods = await Promise.all(SECTIONS.map(s => import('./i18n/ar/' + s.file)));
+  for (const m of mods) for (const [id, [title, ref, lines]] of Object.entries(m.default)) { const s = byId.get(id); if (s) s.ar = { title, ref, lines, caps: lines.map(stripTashkeel), search: normAr(title + ' ' + ref + ' ' + lines.join(' ')) }; }
+  arLoaded = true;
+}
+const sTitle = s => lang === 'ar' && s.ar ? s.ar.title : s.title;
+const sRef = s => lang === 'ar' && s.ar ? s.ar.ref : s.ref;
+const sCap = (s, i) => lang === 'ar' && s.ar ? s.ar.caps[i] : s.beats[i][1];
+const secTitle = sec => lang === 'ar' ? SEC_AR[sec.id][0] : sec.title;
+const secRefs = sec => lang === 'ar' ? SEC_AR[sec.id][1] : sec.refs;
+
+// ------------------------------------------------------------ static text
+function applyLanguage() {
+  const html = document.documentElement; html.lang = lang; html.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.querySelectorAll('[data-t]').forEach(el => { const v = UI[lang][el.dataset.t]; if (typeof v === 'string') el.innerHTML = v; });
+  document.querySelectorAll('[data-ta]').forEach(el => el.setAttribute('aria-label', UI[lang][el.dataset.ta]));
+  $('#browse').textContent = T('browse')(STORIES.length); $('#search').placeholder = T('search');
+  $('#film video').src = lang === 'ar' ? 'assets/david-and-goliath-ar.mp4' : 'assets/david-and-goliath.mp4';
+  $('#film video').poster = lang === 'ar' ? 'assets/film-poster-ar.jpg' : 'assets/film-poster.jpg';
+  if (!story) document.title = T('title');
+}
+$('#lang').addEventListener('click', async () => {
+  lang = lang === 'ar' ? 'en' : 'ar'; try { localStorage.setItem('bbs-lang', lang); } catch (e) { }
+  const u = new URL(location.href); u.searchParams.set('lang', lang); history.replaceState(null, '', u);
+  if (lang === 'ar') await loadArabic(); applyLanguage(); renderLibrary();
+});
 
 // ------------------------------------------------------------ library
 let testament = 'all', query = '';
 function renderLibrary() {
-  const q = query.trim().toLowerCase(); let shown = 0;
+  const q = lang === 'ar' ? normAr(query.trim()) : query.trim().toLowerCase(); let shown = 0;
   const html = SECTIONS.map(sec => {
     if (testament !== 'all' && sec.testament !== testament) return '';
-    const list = STORIES.filter(s => s.section === sec && (!q || (s.title + ' ' + s.ref + ' ' + s.beats.map(b => b[1]).join(' ')).toLowerCase().includes(q)));
+    const list = STORIES.filter(s => s.section === sec && (!q || (lang === 'ar' && s.ar ? s.ar.search.includes(q) : (s.title + ' ' + s.ref + ' ' + s.beats.map(b => b[1]).join(' ')).toLowerCase().includes(q))));
     if (!list.length) return ''; shown += list.length;
-    return `<section class="sec" id="sec-${sec.id}"><div class="sec-head"><h3>${esc(sec.title)}</h3><span>${esc(sec.refs)}</span><span class="n">${list.length} ${list.length === 1 ? 'story' : 'stories'}</span></div><div class="grid">${list.map(card).join('')}</div></section>`;
+    return `<section class="sec" id="sec-${sec.id}"><div class="sec-head"><h3>${esc(secTitle(sec))}</h3><span>${esc(secRefs(sec))}</span><span class="n">${T('count')(list.length)}</span></div><div class="grid">${list.map(card).join('')}</div></section>`;
   }).join('');
   $('#sections').innerHTML = html; $('#empty').hidden = shown > 0;
 }
 function card(s) {
   const mins = Math.max(1, Math.round(s.beats.reduce((a, b) => a + beatSeconds(b[1]), 0) / 60));
-  return `<a class="card" href="#/story/${s.id}"><div class="thumb" style="background-image:url('assets/thumbs/${s.id}.jpg')">${s.film ? '<span class="film-badge">Film</span>' : ''}<span class="play" aria-hidden="true">&#9654;</span></div><div class="meta"><strong>${esc(s.title)}</strong><span>${esc(s.ref)} · ${mins} min</span></div></a>`;
+  return `<a class="card" href="#/story/${s.id}"><div class="thumb" style="background-image:url('assets/thumbs/${s.id}.jpg')">${s.film ? `<span class="film-badge">${T('film')}</span>` : ''}<span class="play" aria-hidden="true">&#9654;</span></div><div class="meta"><strong>${esc(sTitle(s))}</strong><span>${esc(sRef(s))} · ${T('mins')(mins)}</span></div></a>`;
 }
 $('#search').addEventListener('input', e => { query = e.target.value; renderLibrary(); });
-document.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => { document.querySelectorAll('.chip').forEach(x => x.classList.remove('on')); c.classList.add('on'); testament = c.dataset.t; renderLibrary(); }));
-renderLibrary();
+document.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => { document.querySelectorAll('.chip').forEach(x => x.classList.remove('on')); c.classList.add('on'); testament = c.dataset.testament; renderLibrary(); }));
 
 const ICON = {
   back: '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -44,19 +113,21 @@ const ICON = {
 for (const k of ['back', 'prev', 'next', 'voice', 'auto', 'fs']) { const el = document.getElementById(k === 'back' ? 'close' : k); if (el) el.innerHTML = ICON[k]; }
 
 // ------------------------------------------------------------ narration
+// English: the browser's own voice. Arabic: recorded clips (assets/audio/ar), falling back to a device Arabic voice.
 const synth = window.speechSynthesis;
-let voice = null;
-function pickVoice() {
-  if (!synth) return; const vs = synth.getVoices().filter(v => /^en/i.test(v.lang)); if (!vs.length) return;
-  const pref = [/Google UK English Male/i, /Daniel/i, /Microsoft (Ryan|Guy|George|Davis)/i, /Natural/i, /en-GB/i, /Google US English/i];
-  for (const re of pref) { const v = vs.find(v => re.test(v.name) || re.test(v.lang)); if (v) { voice = v; return; } }
-  voice = vs[0];
+const voices = { en: null, ar: null };
+function pickVoices() {
+  if (!synth) return; const all = synth.getVoices();
+  const en = all.filter(v => /^en/i.test(v.lang)); const pref = [/Google UK English Male/i, /Daniel/i, /Microsoft (Ryan|Guy|George|Davis)/i, /Natural/i, /en-GB/i, /Google US English/i];
+  voices.en = null; for (const re of pref) { const v = en.find(v => re.test(v.name) || re.test(v.lang)); if (v) { voices.en = v; break; } } if (!voices.en) voices.en = en[0] || null;
+  const ar = all.filter(v => /^ar/i.test(v.lang)); voices.ar = ar.find(v => /ar-EG/i.test(v.lang)) || ar.find(v => /Natural|Google/i.test(v.name)) || ar[0] || null;
 }
-if (synth) { pickVoice(); synth.onvoiceschanged = pickVoice; }
+if (synth) { pickVoices(); synth.onvoiceschanged = pickVoices; }
 function beatSeconds(text) { return Math.max(5, text.split(/\s+/).length / 2.5 + 1.6); }
+const audio = new Audio(); audio.preload = 'auto';
 
 // ------------------------------------------------------------ player
-let stage = null, story = null, bi = 0, t = 0, dur = 6, playing = false, last = 0, speechDone = true, utter = null, ended = false, raf = 0, parseBeat = null;
+let stage = null, story = null, bi = 0, t = 0, dur = 6, playing = false, last = 0, speechDone = true, ended = false, raf = 0, parseBeat = null;
 const prefs = { voice: true, cc: true, auto: false };
 try { Object.assign(prefs, JSON.parse(localStorage.getItem('bbs-prefs') || '{}')); } catch (e) { }
 const savePrefs = () => { try { localStorage.setItem('bbs-prefs', JSON.stringify(prefs)); } catch (e) { } };
@@ -70,42 +141,53 @@ async function ensureStage() {
 }
 async function openStory(id) {
   const s = byId.get(id); if (!s) { location.hash = '#/'; return; }
+  if (lang === 'ar') await loadArabic();
   await ensureStage(); story = s; $('#player').hidden = false; document.body.style.overflow = 'hidden';
-  $('#ptitle').textContent = s.title; $('#pref').textContent = s.ref;
-  $('#titlecard h2').textContent = s.title; $('#titlecard .ref').textContent = s.ref;
-  $('#dots').innerHTML = s.beats.map((_, i) => `<button aria-label="Scene ${i + 1}"></button>`).join('');
+  $('#ptitle').textContent = sTitle(s); $('#pref').textContent = sRef(s);
+  $('#titlecard h2').textContent = sTitle(s); $('#titlecard .ref').textContent = sRef(s);
+  $('#dots').innerHTML = s.beats.map((_, i) => `<button aria-label="${T('scene')(i + 1)}"></button>`).join('');
   $('#dots').querySelectorAll('button').forEach((b, i) => b.onclick = () => goBeat(i));
-  stage.resize(); document.title = s.title + ' · Blocky Bible Stories';
-  goBeat(0); setPlaying(true); cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(loop);
+  stage.resize(); document.title = sTitle(s) + ' · ' + T('brand');
+  setPlaying(true); goBeat(0); cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(loop);
 }
 function closeStory() {
-  stopSpeech(); setPlaying(false); cancelAnimationFrame(raf); $('#player').hidden = true; document.body.style.overflow = ''; story = null; document.title = 'Blocky Bible Stories · In tribute to Mamdouh Kastour';
+  stopSpeech(); setPlaying(false); cancelAnimationFrame(raf); $('#player').hidden = true; document.body.style.overflow = ''; story = null; document.title = T('title');
   if (document.fullscreenElement) document.exitFullscreen?.();
 }
 function goBeat(i) {
   if (!story) return; ended = false; $('#endcard').hidden = true; bi = Math.max(0, Math.min(story.beats.length - 1, i)); t = 0;
-  const [spec, text] = story.beats[bi]; dur = beatSeconds(text);
+  const [spec, text] = story.beats[bi]; const cap = sCap(story, bi);
+  dur = lang === 'ar' ? Math.max(5, cap.split(/\s+/).length / 2.1 + 1.6) : beatSeconds(text);
   stage.load(parseBeat(spec, text), story.id, bi);
-  $('#caption').textContent = text; $('#titlecard').classList.toggle('gone', bi > 0);
+  $('#caption').textContent = cap; $('#titlecard').classList.toggle('gone', bi > 0);
   if (bi === 0) setTimeout(() => { if (story && bi === 0) $('#titlecard').classList.add('gone'); }, 3500);
   $('#dots').querySelectorAll('button').forEach((b, k) => { b.classList.toggle('cur', k === bi); b.classList.toggle('done', k < bi); });
-  speak(text);
+  speak();
 }
-function speak(text) {
-  stopSpeech(); speechDone = true; if (!prefs.voice || !synth || !playing) return;
-  utter = new SpeechSynthesisUtterance(text); if (voice) utter.voice = voice; utter.lang = voice?.lang || 'en-GB'; utter.rate = .95; utter.pitch = 1;
-  speechDone = false; utter.onend = utter.onerror = () => { speechDone = true; };
-  synth.speak(utter);
+function speakSynth(text, v, langCode) {
+  if (!synth) return; const u = new SpeechSynthesisUtterance(text); if (v) u.voice = v; u.lang = v?.lang || langCode; u.rate = .95;
+  speechDone = false; u.onend = u.onerror = () => { speechDone = true; }; synth.speak(u);
 }
-function stopSpeech() { if (synth) synth.cancel(); speechDone = true; }
+function speak() {
+  stopSpeech(); speechDone = true; if (!prefs.voice || !playing || !story) return;
+  if (lang === 'ar') {
+    const src = `assets/audio/ar/${story.id}-${bi}.mp3`; speechDone = false;
+    audio.onended = () => { speechDone = true; };
+    audio.onerror = () => { speechDone = true; if (voices.ar) speakSynth(sCap(story, bi), voices.ar, 'ar'); };
+    audio.src = src; audio.currentTime = 0;
+    audio.play().catch(err => { speechDone = true; if (err && err.name === 'NotAllowedError') { setPlaying(false); $('#caption').textContent = T('tap'); } });
+  } else speakSynth(story.beats[bi][1], voices.en, 'en-GB');
+}
+function stopSpeech() { if (synth) synth.cancel(); audio.pause(); audio.onended = audio.onerror = null; speechDone = true; }
 function setPlaying(p) {
-  playing = p; const b = $('#play'); b.innerHTML = p ? ICON.pause : ICON.play; b.setAttribute('aria-label', p ? 'Pause' : 'Play');
-  if (!synth) return; if (!p) synth.pause(); else if (synth.paused) synth.resume();
+  playing = p; const b = $('#play'); b.innerHTML = p ? ICON.pause : ICON.play; b.setAttribute('aria-label', p ? T('aPause') : T('aPlay'));
+  if (!p) { if (synth) synth.pause(); if (!audio.paused) audio.pause(); }
+  else { if (synth && synth.paused) synth.resume(); if (lang === 'ar' && audio.src && audio.paused && !speechDone) audio.play().catch(() => { }); }
 }
 function finish() {
   ended = true; setPlaying(false); stopSpeech(); const s = story; const idx = STORIES.indexOf(s); const nxt = STORIES[idx + 1];
-  $('#endcard h2').textContent = s.title; $('#endcard .ref').textContent = s.ref; $('#endcard').hidden = false;
-  $('#nextstory').hidden = !nxt; $('#nextstory').textContent = nxt ? 'Next: ' + nxt.title : '';
+  $('#endcard h2').textContent = sTitle(s); $('#endcard .ref').textContent = sRef(s); $('#endcard').hidden = false;
+  $('#nextstory').hidden = !nxt; $('#nextstory').textContent = nxt ? T('next')(sTitle(nxt)) : '';
   $('#nextstory').onclick = () => { location.hash = '#/story/' + nxt.id; };
   if (prefs.auto && nxt) setTimeout(() => { if (ended && story === s) location.hash = '#/story/' + nxt.id; }, 4000);
 }
@@ -113,32 +195,37 @@ function loop(now) {
   raf = requestAnimationFrame(loop); const dt = Math.min(.1, (now - last) / 1000); last = now; if (!story) return;
   if (playing) {
     t += dt;
-    const minDone = t >= dur; const voiceWait = prefs.voice && synth && !speechDone && t < dur * 2.2;
-    if (minDone && !voiceWait && t > (prefs.voice && synth ? .2 : 0)) { if (bi < story.beats.length - 1) goBeat(bi + 1); else if (!ended) finish(); }
+    const voiceWait = prefs.voice && !speechDone && t < dur * 2.5;
+    if (t >= dur && !voiceWait) { if (bi < story.beats.length - 1) goBeat(bi + 1); else if (!ended) finish(); }
   }
   stage.update(Math.min(t, dur * 1.4), dur); stage.render();
 }
 
 // controls
 $('#close').onclick = () => { location.hash = '#library'; };
-$('#play').onclick = () => { if (ended) { goBeat(0); setPlaying(true); speak(story.beats[0][1]); return; } setPlaying(!playing); if (playing && speechDone && t < dur) speak(story.beats[bi][1]); };
+$('#play').onclick = () => {
+  if (ended) { setPlaying(true); goBeat(0); return; }
+  setPlaying(!playing); if (playing) { $('#caption').textContent = sCap(story, bi); if (speechDone && t < dur) speak(); }
+};
 $('#prev').onclick = () => goBeat(bi - 1);
 $('#next').onclick = () => { if (bi < story.beats.length - 1) goBeat(bi + 1); else finish(); };
 $('#replay').onclick = () => { setPlaying(true); goBeat(0); };
-$('#voice').onclick = () => { prefs.voice = !prefs.voice; savePrefs(); syncToggles(); if (!prefs.voice) stopSpeech(); else if (playing) speak(story.beats[bi][1]); };
+$('#voice').onclick = () => { prefs.voice = !prefs.voice; savePrefs(); syncToggles(); if (!prefs.voice) stopSpeech(); else if (playing) speak(); };
 $('#cc').onclick = () => { prefs.cc = !prefs.cc; savePrefs(); syncToggles(); };
 $('#auto').onclick = () => { prefs.auto = !prefs.auto; savePrefs(); syncToggles(); };
 $('#fs').onclick = () => { const p = $('#player'); if (document.fullscreenElement) document.exitFullscreen?.(); else p.requestFullscreen?.(); };
 addEventListener('keydown', e => {
-  if (!story) return;
+  if (!story) return; const rtl = lang === 'ar';
   if (e.key === 'Escape' && !document.fullscreenElement) $('#close').click();
   else if (e.key === ' ') { e.preventDefault(); $('#play').click(); }
-  else if (e.key === 'ArrowRight') $('#next').click();
-  else if (e.key === 'ArrowLeft') $('#prev').click();
+  else if (e.key === (rtl ? 'ArrowLeft' : 'ArrowRight')) $('#next').click();
+  else if (e.key === (rtl ? 'ArrowRight' : 'ArrowLeft')) $('#prev').click();
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden && story && playing) setPlaying(false); });
 
-// ------------------------------------------------------------ routing
+// ------------------------------------------------------------ start
+if (lang === 'ar') await loadArabic();
+applyLanguage(); renderLibrary();
 function route() {
   const m = location.hash.match(/^#\/story\/([\w-]+)/);
   if (m) openStory(m[1]); else if (story) closeStory();

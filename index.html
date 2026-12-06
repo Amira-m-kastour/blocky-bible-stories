@@ -14,8 +14,8 @@
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="#/"><span class="logo" aria-hidden="true"></span>Blocky Bible Stories</a>
-  <nav><a href="#library">Stories</a><a href="#film">Film</a><a href="#tribute">Tribute</a></nav>
+  <a class="brand" href="#/"><span class="logo" aria-hidden="true"></span><span data-t="brand">Blocky Bible Stories</span></a>
+  <nav><a href="#library" data-t="navStories">Stories</a><a href="#film" data-t="navFilm">Film</a><a href="#tribute" data-t="navTribute">Tribute</a><button id="lang" class="langbtn" data-t="langBtn" lang="ar">العربية</button></nav>
 </header>
 
 <main id="home">
@@ -25,12 +25,12 @@
         <img src="assets/tribute.png" alt="Portrait of Mamdouh Kastour" width="180" height="180">
       </figure>
       <div class="dedication">
-        <p class="eyebrow">In tribute</p>
-        <h1>In tribute to my father,<br><span>Mamdouh Kastour</span> <em>(1950–2020)</em></h1>
-        <p class="lead">The stories he loved, from the first light of Creation to the river of life in the new Jerusalem, retold in blocks for every generation of our family.</p>
+        <p class="eyebrow" data-t="eyebrow">In tribute</p>
+        <h1 data-t="h1">In tribute to my father,<br><span>Mamdouh Kastour</span> <em>(1950–2020)</em></h1>
+        <p class="lead" data-t="lead">The stories he loved, from the first light of Creation to the river of life in the new Jerusalem, retold in blocks for every generation of our family.</p>
         <div class="hero-actions">
-          <a class="btn primary" href="#/story/creation">Begin at the beginning</a>
-          <a class="btn" href="#library">Browse all <span id="count">165</span> stories</a>
+          <a class="btn primary" href="#/story/creation" data-t="begin">Begin at the beginning</a>
+          <a class="btn" href="#library" id="browse">Browse all 165 stories</a>
         </div>
       </div>
     </div>
@@ -39,9 +39,9 @@
   <section class="film" id="film">
     <div class="wrap">
       <div class="film-text">
-        <p class="eyebrow">Featured film</p>
-        <h2>David and Goliath</h2>
-        <p>A fully rendered short film with narration and music, 52 seconds. Every other story in the library plays live in your browser.</p>
+        <p class="eyebrow" data-t="filmEyebrow">Featured film</p>
+        <h2 data-t="filmTitle">David and Goliath</h2>
+        <p data-t="filmText">A fully rendered short film with narration and music, 52 seconds. Every other story in the library plays live in your browser.</p>
       </div>
       <video controls preload="metadata" playsinline poster="assets/film-poster.jpg" src="assets/david-and-goliath.mp4"></video>
     </div>
@@ -50,18 +50,18 @@
   <section class="library" id="library">
     <div class="wrap">
       <div class="lib-head">
-        <h2>The Library</h2>
+        <h2 data-t="library">The Library</h2>
         <div class="filters">
           <input id="search" type="search" placeholder="Search stories, people or books" aria-label="Search stories">
           <div class="chips" role="group" aria-label="Testament">
-            <button class="chip on" data-t="all">All</button>
-            <button class="chip" data-t="Old Testament">Old Testament</button>
-            <button class="chip" data-t="New Testament">New Testament</button>
+            <button class="chip on" data-testament="all" data-t="all">All</button>
+            <button class="chip" data-testament="Old Testament" data-t="ot">Old Testament</button>
+            <button class="chip" data-testament="New Testament" data-t="nt">New Testament</button>
           </div>
         </div>
       </div>
       <div id="sections"></div>
-      <p id="empty" class="empty" hidden>No stories match your search.</p>
+      <p id="empty" class="empty" hidden data-t="empty">No stories match your search.</p>
     </div>
   </section>
 </main>
@@ -69,7 +69,7 @@
 <footer class="foot">
   <div class="wrap">
     <img src="assets/tribute.png" alt="" width="44" height="44">
-    <p>In tribute to my father, Mamdouh Kastour (1950–2020).<br><small>Story retellings follow the Bible; scenes are original blocky artwork. Portrait © the Kastour family.</small></p>
+    <p><span data-t="foot">In tribute to my father, Mamdouh Kastour (1950–2020).</span><br><small data-t="footSmall">Story retellings follow the Bible; scenes are original blocky artwork. Portrait © the Kastour family.</small></p>
   </div>
 </footer>
 
@@ -78,25 +78,25 @@
   <div class="vignette"></div>
   <div id="titlecard" class="titlecard"><p class="ref"></p><h2></h2></div>
   <div id="endcard" class="endcard" hidden>
-    <p class="eyebrow">The end</p>
+    <p class="eyebrow" data-t="end">The end</p>
     <h2></h2>
     <p class="ref"></p>
-    <div class="end-actions"><button id="replay" class="btn">Watch again</button><button id="nextstory" class="btn primary">Next story</button></div>
-    <p class="mem"><img src="assets/tribute.png" alt="" width="28" height="28"> In tribute to Mamdouh Kastour (1950–2020)</p>
+    <div class="end-actions"><button id="replay" class="btn" data-t="again">Watch again</button><button id="nextstory" class="btn primary">Next story</button></div>
+    <p class="mem"><img src="assets/tribute.png" alt="" width="28" height="28"> <span data-t="mem">In tribute to Mamdouh Kastour (1950–2020)</span></p>
   </div>
   <div id="caption" class="caption" aria-live="polite"></div>
   <div class="bar">
-    <button id="close" class="icon" aria-label="Back to library" title="Back (Esc)">&#x2190;</button>
+    <button id="close" class="icon" data-ta="aBack" aria-label="Back to library" title="Back (Esc)">&#x2190;</button>
     <div class="now"><strong id="ptitle"></strong><span id="pref"></span></div>
     <div class="dots" id="dots"></div>
     <div class="ctrls">
-      <button id="prev" class="icon" aria-label="Previous scene" title="Previous scene">&#x23EE;</button>
+      <button id="prev" class="icon" data-ta="aPrev" aria-label="Previous scene" title="Previous scene">&#x23EE;</button>
       <button id="play" class="icon big" aria-label="Pause" title="Play / pause (space)">&#x23F8;</button>
-      <button id="next" class="icon" aria-label="Next scene" title="Next scene">&#x23ED;</button>
-      <button id="voice" class="icon toggle on" aria-pressed="true" aria-label="Narration" title="Narration">&#x1F50A;</button>
-      <button id="cc" class="icon toggle on" aria-pressed="true" aria-label="Captions" title="Captions">CC</button>
-      <button id="auto" class="icon toggle" aria-pressed="false" aria-label="Play the next story automatically" title="Autoplay next story">&#x21BB;</button>
-      <button id="fs" class="icon" aria-label="Full screen" title="Full screen">&#x26F6;</button>
+      <button id="next" class="icon" data-ta="aNext" aria-label="Next scene" title="Next scene">&#x23ED;</button>
+      <button id="voice" class="icon toggle on" aria-pressed="true" data-ta="aVoice" aria-label="Narration" title="Narration">&#x1F50A;</button>
+      <button id="cc" class="icon toggle on" aria-pressed="true" data-ta="aCC" aria-label="Captions" title="Captions">CC</button>
+      <button id="auto" class="icon toggle" aria-pressed="false" data-ta="aAuto" aria-label="Play the next story automatically" title="Autoplay next story">&#x21BB;</button>
+      <button id="fs" class="icon" data-ta="aFs" aria-label="Full screen" title="Full screen">&#x26F6;</button>
     </div>
   </div>
 </div>

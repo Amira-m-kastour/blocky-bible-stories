@@ -1,3 +1,5 @@
+@font-face { font-family: "Amiri"; src: url("../assets/fonts/Amiri-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF, U+0660-0669; }
+@font-face { font-family: "Amiri"; src: url("../assets/fonts/Amiri-Bold.ttf") format("truetype"); font-weight: 700; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF, U+0660-0669; }
 :root {
   --ink: #1e2430; --muted: #5d6676; --paper: #fbf7ef; --card: #ffffff; --line: #e6dfd2;
   --night: #1f2a3a; --gold: #c9973a; --gold-soft: #f3e3bd; --accent: #c0662c; --grass: #5f9f3e;
@@ -119,3 +121,19 @@ a { color: inherit; }
   .caption { bottom: 84px; }
   .icon { width: 36px; height: 36px; }
 }
+
+/* language button and Arabic / right-to-left */
+.langbtn { margin-inline-start: 18px; padding: 5px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,.4); background: transparent; color: #fff; font: inherit; font-size: .9rem; cursor: pointer; }
+.langbtn:hover { background: rgba(255,255,255,.12); }
+[dir="rtl"] body, [dir="rtl"] { font-family: "Noto Sans Arabic", "Segoe UI", Tahoma, "Geeza Pro", "Arial", sans-serif; }
+[dir="rtl"] .langbtn { font-family: "Segoe UI", system-ui, sans-serif; }
+[dir="rtl"] .dedication h1, [dir="rtl"] .film h2, [dir="rtl"] .lib-head h2, [dir="rtl"] .titlecard h2, [dir="rtl"] .endcard h2 { font-family: "Amiri", "Noto Naskh Arabic", "Traditional Arabic", serif; }
+[dir="rtl"] .dedication h1 { line-height: 1.5; }
+[dir="rtl"] .eyebrow, [dir="rtl"] .titlecard .ref { letter-spacing: 0; text-transform: none; font-size: .85rem; }
+[dir="rtl"] .top nav a { margin-left: 0; margin-right: 18px; }
+[dir="rtl"] .caption { font-size: clamp(1.1rem, 2.3vw, 1.5rem); line-height: 1.7; }
+[dir="rtl"] #close svg { transform: scaleX(-1); }
+[dir="rtl"] .thumb .play { right: auto; left: 10px; }
+[dir="rtl"] .thumb .film-badge { left: auto; right: 10px; }
+@media (max-width: 760px) { .langbtn { margin-inline-start: 10px; padding: 4px 8px; } [dir="rtl"] .top nav a { margin-right: 10px; } }
+[dir="rtl"] #prev svg, [dir="rtl"] #next svg { transform: scaleX(-1); }
