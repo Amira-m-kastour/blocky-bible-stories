@@ -53,6 +53,8 @@ const modules = await Promise.all(SECTIONS.map(s => import('./stories/' + s.file
 const STORIES = [];
 modules.forEach((m, i) => m.default.forEach(st => STORIES.push({ ...st, section: SECTIONS[i] })));
 const byId = new Map(STORIES.map(s => [s.id, s]));
+let FILMS = {};
+try { FILMS = await (await fetch('assets/films/index.json', { cache: 'no-cache' })).json(); } catch (e) { FILMS = {}; }
 let arLoaded = false;
 async function loadArabic() {
   if (arLoaded) return; const mods = await Promise.all(SECTIONS.map(s => import('./i18n/ar/' + s.file)));
@@ -79,6 +81,7 @@ $('#lang').addEventListener('click', async () => {
   lang = lang === 'ar' ? 'en' : 'ar'; try { localStorage.setItem('bbs-lang', lang); } catch (e) { }
   const u = new URL(location.href); u.searchParams.set('lang', lang); history.replaceState(null, '', u);
   if (lang === 'ar') await loadArabic(); applyLanguage(); renderLibrary();
+  if (film && story) { const t = filmV.currentTime; filmA.src = `assets/films/${story.id}.${lang}.m4a`; filmA.currentTime = t; if (playing) filmA.play().catch(() => { }); }
 });
 
 // ------------------------------------------------------------ library
@@ -126,6 +129,29 @@ if (synth) { pickVoices(); synth.onvoiceschanged = pickVoices; }
 function beatSeconds(text) { return Math.max(5, text.split(/\s+/).length / 2.5 + 1.6); }
 const audio = new Audio(); audio.preload = 'auto';
 
+
+// ------------------------------------------------------------ finished films (assets/films)
+const filmV = $('#filmv'); const filmA = new Audio(); filmA.preload = 'auto';
+let film = null;
+function startFilm(s) {
+  film = FILMS[s.id]; filmV.hidden = false; $('#stage').style.visibility = 'hidden'; $('#titlecard').classList.add('gone');
+  filmV.src = `assets/films/${s.id}.mp4`; filmA.src = `assets/films/${s.id}.${lang}.m4a`; filmA.muted = !prefs.voice;
+  filmV.currentTime = 0; filmA.currentTime = 0; filmV.onended = () => { if (story === s) finish(); };
+}
+function stopFilm() { film = null; filmV.pause(); filmA.pause(); filmV.hidden = true; filmV.removeAttribute('src'); filmV.load(); $('#stage').style.visibility = ''; }
+function filmPlay(p) {
+  if (!film) return;
+  if (p) { filmA.currentTime = filmV.currentTime; Promise.all([filmV.play(), filmA.play()]).catch(err => { if (err && err.name === 'NotAllowedError') { filmV.pause(); filmA.pause(); playing = false; $('#play').innerHTML = ICON.play; $('#caption').textContent = T('tap'); } }); }
+  else { filmV.pause(); filmA.pause(); }
+}
+function filmSeek(i) { if (!film) return; const t = film.starts[Math.max(0, Math.min(film.starts.length - 1, i))]; filmV.currentTime = t; filmA.currentTime = t; }
+function filmTick() {
+  const ct = filmV.currentTime; if (Math.abs(filmA.currentTime - ct) > .3 && !filmA.paused) filmA.currentTime = ct;
+  let k = 0; while (k + 1 < film.starts.length && ct >= film.starts[k + 1]) k++;
+  if (k !== bi) { bi = k; $('#dots').querySelectorAll('button').forEach((b, j) => { b.classList.toggle('cur', j === bi); b.classList.toggle('done', j < bi); }); }
+  const cap = ct >= film.starts[0] - .2 && ct < film.duration - 3.5 ? sCap(story, bi) : '';
+  if ($('#caption').textContent !== cap && playing) $('#caption').textContent = cap;
+}
 // ------------------------------------------------------------ player
 let stage = null, story = null, bi = 0, t = 0, dur = 6, playing = false, last = 0, speechDone = true, ended = false, raf = 0, parseBeat = null;
 const prefs = { voice: true, cc: true, auto: false };
@@ -146,12 +172,14 @@ async function openStory(id) {
   $('#ptitle').textContent = sTitle(s); $('#pref').textContent = sRef(s);
   $('#titlecard h2').textContent = sTitle(s); $('#titlecard .ref').textContent = sRef(s);
   $('#dots').innerHTML = s.beats.map((_, i) => `<button aria-label="${T('scene')(i + 1)}"></button>`).join('');
-  $('#dots').querySelectorAll('button').forEach((b, i) => b.onclick = () => goBeat(i));
+  $('#dots').querySelectorAll('button').forEach((b, i) => b.onclick = () => FILMS[s.id] ? filmSeek(i) : goBeat(i));
   stage.resize(); document.title = sTitle(s) + ' · ' + T('brand');
-  setPlaying(true); goBeat(0); cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(loop);
+  if (FILMS[s.id]) { startFilm(s); bi = 0; ended = false; $('#endcard').hidden = true; $('#caption').textContent = ''; $('#dots').querySelectorAll('button').forEach((b, k) => { b.classList.toggle('cur', k === 0); b.classList.remove('done'); }); setPlaying(true); }
+  else { stopFilm(); setPlaying(true); goBeat(0); }
+  cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(loop);
 }
 function closeStory() {
-  stopSpeech(); setPlaying(false); cancelAnimationFrame(raf); $('#player').hidden = true; document.body.style.overflow = ''; story = null; document.title = T('title');
+  stopFilm(); stopSpeech(); setPlaying(false); cancelAnimationFrame(raf); $('#player').hidden = true; document.body.style.overflow = ''; story = null; document.title = T('title');
   if (document.fullscreenElement) document.exitFullscreen?.();
 }
 function goBeat(i) {
@@ -171,21 +199,29 @@ function speakSynth(text, v, langCode) {
 function speak() {
   stopSpeech(); speechDone = true; if (!prefs.voice || !playing || !story) return;
   if (lang === 'ar') {
+    if (film) return;
     const src = `assets/audio/ar/${story.id}-${bi}.mp3`; speechDone = false;
     audio.onended = () => { speechDone = true; };
     audio.onerror = () => { speechDone = true; if (voices.ar) speakSynth(sCap(story, bi), voices.ar, 'ar'); };
     audio.src = src; audio.currentTime = 0;
     audio.play().catch(err => { speechDone = true; if (err && err.name === 'NotAllowedError') { setPlaying(false); $('#caption').textContent = T('tap'); } });
-  } else speakSynth(story.beats[bi][1], voices.en, 'en-GB');
+  } else {
+    if (film) return;
+    speechDone = false; audio.onended = () => { speechDone = true; };
+    audio.onerror = () => { speechDone = true; speakSynth(story.beats[bi][1], voices.en, 'en-GB'); };
+    audio.src = `assets/audio/en/${story.id}-${bi}.mp3`; audio.currentTime = 0;
+    audio.play().catch(err => { speechDone = true; if (err && err.name === 'NotAllowedError') { setPlaying(false); $('#caption').textContent = T('tap'); } });
+  }
 }
 function stopSpeech() { if (synth) synth.cancel(); audio.pause(); audio.onended = audio.onerror = null; speechDone = true; }
 function setPlaying(p) {
   playing = p; const b = $('#play'); b.innerHTML = p ? ICON.pause : ICON.play; b.setAttribute('aria-label', p ? T('aPause') : T('aPlay'));
+  if (film) { filmPlay(p); return; }
   if (!p) { if (synth) synth.pause(); if (!audio.paused) audio.pause(); }
   else { if (synth && synth.paused) synth.resume(); if (lang === 'ar' && audio.src && audio.paused && !speechDone) audio.play().catch(() => { }); }
 }
 function finish() {
-  ended = true; setPlaying(false); stopSpeech(); const s = story; const idx = STORIES.indexOf(s); const nxt = STORIES[idx + 1];
+  ended = true; setPlaying(false); stopSpeech(); if (film) { filmV.pause(); filmA.pause(); } const s = story; const idx = STORIES.indexOf(s); const nxt = STORIES[idx + 1];
   $('#endcard h2').textContent = sTitle(s); $('#endcard .ref').textContent = sRef(s); $('#endcard').hidden = false;
   $('#nextstory').hidden = !nxt; $('#nextstory').textContent = nxt ? T('next')(sTitle(nxt)) : '';
   $('#nextstory').onclick = () => { location.hash = '#/story/' + nxt.id; };
@@ -193,6 +229,7 @@ function finish() {
 }
 function loop(now) {
   raf = requestAnimationFrame(loop); const dt = Math.min(.1, (now - last) / 1000); last = now; if (!story) return;
+  if (film) { filmTick(); return; }
   if (playing) {
     t += dt;
     const voiceWait = prefs.voice && !speechDone && t < dur * 2.5;
@@ -204,13 +241,14 @@ function loop(now) {
 // controls
 $('#close').onclick = () => { location.hash = '#library'; };
 $('#play').onclick = () => {
+  if (film) { if (ended) { ended = false; $('#endcard').hidden = true; filmSeek(0); } setPlaying(!playing); return; }
   if (ended) { setPlaying(true); goBeat(0); return; }
   setPlaying(!playing); if (playing) { $('#caption').textContent = sCap(story, bi); if (speechDone && t < dur) speak(); }
 };
-$('#prev').onclick = () => goBeat(bi - 1);
-$('#next').onclick = () => { if (bi < story.beats.length - 1) goBeat(bi + 1); else finish(); };
-$('#replay').onclick = () => { setPlaying(true); goBeat(0); };
-$('#voice').onclick = () => { prefs.voice = !prefs.voice; savePrefs(); syncToggles(); if (!prefs.voice) stopSpeech(); else if (playing) speak(); };
+$('#prev').onclick = () => film ? filmSeek(bi - 1) : goBeat(bi - 1);
+$('#next').onclick = () => { if (film) { if (bi < story.beats.length - 1) filmSeek(bi + 1); else finish(); return; } if (bi < story.beats.length - 1) goBeat(bi + 1); else finish(); };
+$('#replay').onclick = () => { if (film) { ended = false; $('#endcard').hidden = true; filmSeek(0); setPlaying(true); return; } setPlaying(true); goBeat(0); };
+$('#voice').onclick = () => { prefs.voice = !prefs.voice; savePrefs(); syncToggles(); filmA.muted = !prefs.voice; if (!prefs.voice) stopSpeech(); else if (playing) speak(); };
 $('#cc').onclick = () => { prefs.cc = !prefs.cc; savePrefs(); syncToggles(); };
 $('#auto').onclick = () => { prefs.auto = !prefs.auto; savePrefs(); syncToggles(); };
 $('#fs').onclick = () => { const p = $('#player'); if (document.fullscreenElement) document.exitFullscreen?.(); else p.requestFullscreen?.(); };

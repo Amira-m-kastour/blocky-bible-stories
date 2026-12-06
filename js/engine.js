@@ -473,7 +473,7 @@ const ACTION_SET = new Set(ACTIONS);
 export class Stage {
   constructor(canvas) {
     this.canvas = canvas;
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: !!window.__capture });
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !window.__noAA, preserveDrawingBuffer: !!window.__capture });
     this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = THREE.PCFShadowMap; this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.scene = new THREE.Scene(); this.camera = new THREE.PerspectiveCamera(50, 16 / 9, .1, 400);
     this.hemi = new THREE.HemisphereLight(0xdff1ff, 0x6b5a3a, 1.2); this.scene.add(this.hemi);
