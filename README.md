@@ -46,6 +46,12 @@ https://amira-m-kastour.github.io/blocky-bible-stories/?lang=ar
 
 القصص كلها متاحة بالعربية بالتعليق الصوتي والترجمة المكتوبة. اضغط زر «العربية» أعلى الصفحة.
 
+## Films
+
+Every story is also rendered as a finished film (`assets/films/`): one video per story (960×540, 24 fps) with an English and an Arabic soundtrack (recorded narration and a music bed), captions in both languages, and a bilingual title card and closing card with the dedication. When a story has a film, the player shows it and switches soundtrack and captions with the language; stories without one play live. `tools/film_render.py` renders the films, and `tools/merge_films.py` updates `assets/films/index.json`.
+
+English narration is recorded too (`assets/audio/en/`, Piper "Alan" voice), so English and Arabic sound the same on every device; the browser's own voice is only a fallback.
+
 ## How it works
 
 - `js/engine.js` builds each scene from blocks with [three.js](https://threejs.org): 30 settings (fields, rivers, Egypt, Babylon, the temple, a stable, the sea and more), original blocky characters and animals, props such as the ark, boats and the walls of Jericho, and effects such as rain, fire, the parting sea and light from heaven.
@@ -79,7 +85,7 @@ Edit a file in `js/stories/`. The names you can use for settings, roles, props, 
 ## Credits
 
 - 3D rendering: [three.js](https://threejs.org) (MIT).
-- English narration in the library uses the browser's own voice. The English film narration was made with the Kokoro voice model.
+- English narration was recorded with the Piper "Alan" voice (en_GB, medium); the original David and Goliath film used the Kokoro voice model.
 - Arabic narration was recorded offline with the Piper "Kareem" Arabic voice (ar_JO, medium), run with [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx). `tools/ar_audio.py` re-creates the recordings from the scripts.
 - Arabic headings: Amiri typeface by Khaled Hosny, SIL Open Font License (`assets/fonts/Amiri-OFL.txt`).
 
