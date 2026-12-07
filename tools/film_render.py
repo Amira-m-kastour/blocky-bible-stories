@@ -71,7 +71,10 @@ def main():
         for k, s in enumerate(stories):
             sid = s['id']
             if want and sid not in want: continue
-            if not want and k % WORKERS != WORKER: continue
+            if not want and any(sid in json.load(open(os.path.join(FILMS, f))) for f in os.listdir(FILMS) if f.startswith('index.part')): continue
+            if not want:
+                try: os.close(os.open(f'/tmp/film_claims/{sid}', os.O_CREAT | os.O_EXCL)); 
+                except FileExistsError: continue
             if not want and sid in index and os.path.exists(f'{FILMS}/{sid}.mp4'): continue
             if not want and any(sid in json.load(open(os.path.join(FILMS, f))) for f in os.listdir(FILMS) if f.startswith('index.part')): continue
             if time.time() - START > float(os.environ.get('BUDGET', '1e9')): print('budget reached', flush=True); break
