@@ -55,6 +55,9 @@ def serve_factory():
     return serve
 
 
+START = time.time()
+
+
 def main():
     ar_lines = {(l['id'], l['i']): l['text'] for l in json.load(open('/tmp/arall.json'))}
     with sync_playwright() as pw:
@@ -71,6 +74,7 @@ def main():
             if not want and k % WORKERS != WORKER: continue
             if not want and sid in index and os.path.exists(f'{FILMS}/{sid}.mp4'): continue
             if not want and any(sid in json.load(open(os.path.join(FILMS, f))) for f in os.listdir(FILMS) if f.startswith('index.part')): continue
+            if time.time() - START > float(os.environ.get('BUDGET', '1e9')): print('budget reached', flush=True); break
             t0 = time.time()
             clips = {lang: [decode(f"{ROOT}/assets/audio/{lang}/{sid}-{i}.mp3") for i in range(s['n'])] for lang in ('en', 'ar')}
             durs = [max(4.0, max(len(clips['en'][i]), len(clips['ar'][i])) / SR + LEAD + 0.9) for i in range(s['n'])]
