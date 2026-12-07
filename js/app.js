@@ -97,7 +97,7 @@ function renderLibrary() {
   $('#sections').innerHTML = html; $('#empty').hidden = shown > 0;
 }
 function card(s) {
-  const mins = Math.max(1, Math.round(s.beats.reduce((a, b) => a + beatSeconds(b[1]), 0) / 60));
+  const mins = Math.max(1, Math.round((FILMS[s.id] ? FILMS[s.id].duration : s.beats.reduce((a, b) => a + beatSeconds(b[1]), 0)) / 60));
   return `<a class="card" href="#/story/${s.id}"><div class="thumb" style="background-image:url('assets/thumbs/${s.id}.jpg')">${s.film ? `<span class="film-badge">${T('film')}</span>` : ''}<span class="play" aria-hidden="true">&#9654;</span></div><div class="meta"><strong>${esc(sTitle(s))}</strong><span>${esc(sRef(s))} · ${T('mins')(mins)}</span></div></a>`;
 }
 $('#search').addEventListener('input', e => { query = e.target.value; renderLibrary(); });
@@ -168,12 +168,14 @@ async function ensureStage() {
 async function openStory(id) {
   const s = byId.get(id); if (!s) { location.hash = '#/'; return; }
   if (lang === 'ar') await loadArabic();
-  await ensureStage(); story = s; $('#player').hidden = false; document.body.style.overflow = 'hidden';
+  story = s;
+  if (!FILMS[s.id]) { try { await ensureStage(); } catch (e) { console.error(e); if (story !== s) return; $('#player').hidden = false; $('#caption').textContent = lang === 'ar' ? 'هذا الجهاز لا يدعم العرض ثلاثي الأبعاد.' : 'This device cannot show 3D scenes.'; return; } }
+  $('#player').hidden = false; document.body.style.overflow = 'hidden';
   $('#ptitle').textContent = sTitle(s); $('#pref').textContent = sRef(s);
   $('#titlecard h2').textContent = sTitle(s); $('#titlecard .ref').textContent = sRef(s);
   $('#dots').innerHTML = s.beats.map((_, i) => `<button aria-label="${T('scene')(i + 1)}"></button>`).join('');
   $('#dots').querySelectorAll('button').forEach((b, i) => b.onclick = () => FILMS[s.id] ? filmSeek(i) : goBeat(i));
-  stage.resize(); document.title = sTitle(s) + ' · ' + T('brand');
+  if (stage) stage.resize(); document.title = sTitle(s) + ' · ' + T('brand');
   if (FILMS[s.id]) { startFilm(s); bi = 0; ended = false; $('#endcard').hidden = true; $('#caption').textContent = ''; $('#dots').querySelectorAll('button').forEach((b, k) => { b.classList.toggle('cur', k === 0); b.classList.remove('done'); }); setPlaying(true); }
   else { stopFilm(); setPlaying(true); goBeat(0); }
   cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(loop);
