@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}#c{display:block}
+@font-face{font-family:"Amiri";src:url("../assets/fonts/Amiri-Bold.ttf");font-weight:700}</style></head>
+<body><canvas id="c"></canvas><canvas id="o" width="960" height="540"></canvas>
+<script type="module">
+window.__capture = true; window.__noAA = new URLSearchParams(location.search).has('noaa');
+import { Stage, parseBeat, warnings } from '../js/engine3d.js';
+import { SECTIONS } from '../js/stories/index.js';
+const W = 960, H = 540;
+const stories = (await Promise.all(SECTIONS.map(s => import('../js/stories/' + s.file)))).flatMap(m => m.default);
+const ar = Object.assign({}, ...(await Promise.all(SECTIONS.map(s => import('../js/i18n/ar/' + s.file)))).map(m => m.default));
+const SS = +(new URLSearchParams(location.search).get('ss') || 1.25);
+const cv = document.getElementById('c'); cv.style.width = (W * SS) + 'px'; cv.style.height = (H * SS) + 'px';
+const stage = new Stage(cv); stage.renderer.setPixelRatio(1); stage.renderer.setSize(W * SS, H * SS, false); stage.sun.shadow.mapSize.set(2048, 2048);
+const small = document.createElement('canvas'); small.width = 240; small.height = 135; const sctx = small.getContext('2d');
+const vig = (() => { const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); const r = g.createRadialGradient(W / 2, H * .45, H * .35, W / 2, H / 2, W * .62); r.addColorStop(0, 'rgba(10,6,20,0)'); r.addColorStop(1, 'rgba(10,6,20,.42)'); g.fillStyle = r; g.fillRect(0, 0, W, H); return c; })();
+function post() {
+  // soft bloom: bright parts, blurred, screened back over the frame; then a gentle vignette
+  sctx.filter = 'brightness(.62) contrast(2.6) saturate(1.2) blur(2.5px)'; sctx.clearRect(0, 0, 240, 135); sctx.drawImage(out, 0, 0, 240, 135); sctx.filter = 'none';
+  ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = .34; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(small, 0, 0, W, H); ctx.restore();
+  ctx.drawImage(vig, 0, 0);
+}
+const out = document.getElementById('o'), ctx = out.getContext('2d');
+const portrait = new Image(); portrait.src = '../assets/tribute.png'; await portrait.decode().catch(() => { });
+await document.fonts.load('700 30px Amiri').catch(() => { });
+let cur = null;
+window.list = () => stories.map(s => ({ id: s.id, n: s.beats.length, title: s.title, ref: s.ref, arTitle: ar[s.id][0], arRef: ar[s.id][1] }));
+function card(alpha, lines) {
+  ctx.globalAlpha = alpha; ctx.fillStyle = 'rgba(14,18,28,.72)'; ctx.fillRect(0, 0, W, H); ctx.textAlign = 'center';
+  for (const l of lines) { ctx.font = l.font; ctx.fillStyle = l.color; ctx.direction = l.rtl ? 'rtl' : 'ltr'; ctx.fillText(l.text, W / 2, l.y); }
+  ctx.direction = 'ltr'; ctx.globalAlpha = 1;
+}
+const ease = x => Math.max(0, Math.min(1, x));
+// mode: 'beat' (normal), title card fades during first 3.2 s of beat 0, 'end' = closing card over last beat
+window.frame = (id, bi, t, d, extra) => {
+  const s = stories.find(x => x.id === id); const b = s.beats[bi]; const key = id + ':' + bi;
+  if (cur !== key) { stage.load(parseBeat(b[0], b[1]), id, bi); cur = key; }
+  stage.update(t, d); stage.render(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(stage.renderer.domElement, 0, 0, W, H); post();
+  if (extra && extra.title) {
+    const a = extra.title < 2.4 ? 1 : ease(1 - (extra.title - 2.4) / 0.8);
+    card(a * .95, [{ text: s.ref.toUpperCase(), font: '600 15px "DejaVu Sans", sans-serif', color: '#f3e3bd', y: H / 2 - 64 },
+      { text: s.title, font: '400 46px "DejaVu Serif", serif', color: '#ffffff', y: H / 2 - 12 },
+      { text: ar[id][0], font: '700 40px Amiri, "DejaVu Sans", serif', color: '#f3e3bd', y: H / 2 + 46, rtl: true },
+      { text: ar[id][1], font: '700 18px Amiri, "DejaVu Sans", serif', color: '#c9d1de', y: H / 2 + 80, rtl: true }]);
+  }
+  if (extra && extra.end !== undefined) {
+    const a = ease(extra.end / 0.8);
+    card(a, [{ text: 'The End  ·  النهاية', font: '700 22px Amiri, "DejaVu Sans", serif', color: '#c9973a', y: H / 2 - 70 },
+      { text: s.title, font: '400 38px "DejaVu Serif", serif', color: '#ffffff', y: H / 2 - 22 },
+      { text: ar[id][0], font: '700 34px Amiri, "DejaVu Sans", serif', color: '#f3e3bd', y: H / 2 + 24, rtl: true },
+      { text: 'In tribute to Mamdouh Kastour (1950–2020)', font: '400 16px "DejaVu Sans", sans-serif', color: '#c9d1de', y: H / 2 + 92 },
+      { text: 'إهداءً إلى ممدوح قسطور (١٩٥٠–٢٠٢٠)', font: '700 18px Amiri, "DejaVu Sans", serif', color: '#c9d1de', y: H / 2 + 120, rtl: true }]);
+  }
+  return out.toDataURL('image/jpeg', .9);
+};
+window.stage = stage;
+window.getWarnings = () => [...warnings];
+window.ready = true;
+</script></body></html>

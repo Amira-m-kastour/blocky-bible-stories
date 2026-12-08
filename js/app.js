@@ -46,6 +46,13 @@ const UI = {
     aBack: 'العودة إلى المكتبة', aPrev: 'المشهد السابق', aNext: 'المشهد التالي', aPlay: 'تشغيل', aPause: 'إيقاف مؤقت', aVoice: 'الراوي', aCC: 'الترجمة المكتوبة', aAuto: 'تشغيل القصة التالية تلقائيًا', aFs: 'ملء الشاشة', scene: n => 'المشهد ' + arNum(n), aSearch: 'البحث في القصص', aTestament: 'العهد', aPlayer: 'مشغل القصة', noFilm: 'تعذّر تحميل هذا الفيلم. تحقّق من اتصالك وحاول مرة أخرى.',
   },
 };
+// Page-level settings: the 3D page (3d/index.html) sets window.SITE to use its own films, thumbnails and wording.
+const SITE = window.SITE || {}; const A = SITE.assets || 'assets/';
+const FDIR = SITE.films || A + 'films/', TDIR = SITE.thumbs || A + 'thumbs/';
+UI.en.navOther = 'New: 3D films'; UI.ar.navOther = 'جديد: أفلام ثلاثية الأبعاد';
+if (SITE.ui) for (const l in SITE.ui) Object.assign(UI[l], SITE.ui[l]);
+const featured = l => SITE.featured ? SITE.featured[l] : (l === 'ar' ? A + 'david-and-goliath-ar.mp4' : A + 'david-and-goliath.mp4');
+const featuredPoster = l => SITE.featuredPoster ? SITE.featuredPoster[l] : (l === 'ar' ? A + 'film-poster-ar.jpg' : A + 'film-poster.jpg');
 const T = k => UI[lang][k];
 
 // ------------------------------------------------------------ load stories (English scenes + Arabic text)
@@ -54,7 +61,7 @@ const STORIES = [];
 modules.forEach((m, i) => m.default.forEach(st => STORIES.push({ ...st, section: SECTIONS[i] })));
 const byId = new Map(STORIES.map(s => [s.id, s]));
 let FILMS = {};
-try { FILMS = await (await fetch('assets/films/index.json', { cache: 'no-cache' })).json(); } catch (e) { FILMS = {}; }
+try { FILMS = await (await fetch(SITE.filmIndex || FDIR + 'index.json', { cache: 'no-cache' })).json(); } catch (e) { FILMS = {}; }
 let arLoaded = false;
 async function loadArabic() {
   if (arLoaded) return; const mods = await Promise.all(SECTIONS.map(s => import('./i18n/ar/' + s.file)));
@@ -73,8 +80,8 @@ function applyLanguage() {
   document.querySelectorAll('[data-t]').forEach(el => { const v = UI[lang][el.dataset.t]; if (typeof v === 'string') el.innerHTML = v; });
   document.querySelectorAll('[data-ta]').forEach(el => el.setAttribute('aria-label', UI[lang][el.dataset.ta]));
   $('#browse').textContent = T('browse')(STORIES.length); $('#search').placeholder = T('search'); $('#search').setAttribute('aria-label', T('aSearch')); $('.chips').setAttribute('aria-label', T('aTestament')); $('#player').setAttribute('aria-label', T('aPlayer'));
-  if (!story) $('#film video').src = lang === 'ar' ? 'assets/david-and-goliath-ar.mp4' : 'assets/david-and-goliath.mp4';
-  $('#film video').poster = lang === 'ar' ? 'assets/film-poster-ar.jpg' : 'assets/film-poster.jpg';
+  if (!story) $('#film video').src = featured(lang);
+  $('#film video').poster = featuredPoster(lang);
   if (!story) document.title = T('title');
 }
 $('#lang').addEventListener('click', async () => {
@@ -98,7 +105,7 @@ function renderLibrary() {
 }
 function card(s) {
   const mins = Math.max(1, Math.round((FILMS[s.id] ? FILMS[s.id].duration : s.beats.reduce((a, b) => a + beatSeconds(b[1]), 0)) / 60));
-  return `<a class="card" href="#/story/${s.id}"><div class="thumb" style="background-image:url('assets/thumbs/${s.id}.jpg')"><span class="play" aria-hidden="true">&#9654;</span></div><div class="meta"><strong>${esc(sTitle(s))}</strong><span>${esc(sRef(s))} · ${T('mins')(mins)}</span></div></a>`;
+  return `<a class="card" href="#/story/${s.id}"><div class="thumb" style="background-image:url('${TDIR}${s.id}.jpg')"><span class="play" aria-hidden="true">&#9654;</span></div><div class="meta"><strong>${esc(sTitle(s))}</strong><span>${esc(sRef(s))} · ${T('mins')(mins)}</span></div></a>`;
 }
 $('#search').addEventListener('input', e => { query = e.target.value; renderLibrary(); });
 document.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => { document.querySelectorAll('.chip').forEach(x => x.classList.remove('on')); c.classList.add('on'); testament = c.dataset.testament; renderLibrary(); }));
@@ -143,12 +150,12 @@ function unloadFeatured() { const v = $('#film video'); v.pause(); v.removeAttri
 function startFilm(s) {
   film = FILMS[s.id]; filmV.hidden = false; $('#stage').style.visibility = 'hidden'; $('#titlecard').classList.add('gone');
   unloadFeatured(); showBigPlay(false);
-  filmV.muted = !prefs.voice; filmV.src = `assets/films/${s.id}.${lang}.mp4`; filmV.load();
+  filmV.muted = !prefs.voice; filmV.src = `${FDIR}${s.id}.${lang}.mp4`; filmV.load();
   filmV.onended = () => { if (story === s) finish(); };
 }
 function filmLang() {
   const t = filmV.currentTime, wasPlaying = playing && !ended;
-  filmV.pause(); filmV.src = `assets/films/${story.id}.${lang}.mp4`; filmV.load();
+  filmV.pause(); filmV.src = `${FDIR}${story.id}.${lang}.mp4`; filmV.load();
   filmV.addEventListener('loadedmetadata', () => { try { filmV.currentTime = t; } catch (e) { } if (wasPlaying) filmPlay(true); }, { once: true });
 }
 function stopFilm() { film = null; showBigPlay(false); filmV.pause(); filmV.hidden = true; filmV.removeAttribute('src'); filmV.load(); $('#stage').style.visibility = ''; }
@@ -216,7 +223,7 @@ function closeStory() {
   if (TV && was) setTimeout(() => focusEl(document.querySelector(`.card[href="#/story/${was}"]`), true), 60);
   stopFilm(); stopSpeech(); setPlaying(false); cancelAnimationFrame(raf); $('#player').hidden = true; document.body.style.overflow = ''; story = null; document.title = T('title');
   if (document.fullscreenElement) document.exitFullscreen?.();
-  const fv = $('#film video'); if (!fv.getAttribute('src')) fv.src = lang === 'ar' ? 'assets/david-and-goliath-ar.mp4' : 'assets/david-and-goliath.mp4';
+  const fv = $('#film video'); if (!fv.getAttribute('src')) fv.src = featured(lang);
 }
 function goBeat(i) {
   if (!story) return; ended = false; $('#endcard').hidden = true; bi = Math.max(0, Math.min(story.beats.length - 1, i)); t = 0;
@@ -236,7 +243,7 @@ function speak() {
   stopSpeech(); speechDone = true; if (!prefs.voice || !playing || !story) return;
   if (lang === 'ar') {
     if (film) return;
-    const src = `assets/audio/ar/${story.id}-${bi}.mp3`; speechDone = false;
+    const src = `${A}audio/ar/${story.id}-${bi}.mp3`; speechDone = false;
     audio.onended = () => { speechDone = true; };
     audio.onerror = () => { speechDone = true; if (voices.ar) speakSynth(sCap(story, bi), voices.ar, 'ar'); };
     audio.src = src; audio.currentTime = 0;
@@ -245,7 +252,7 @@ function speak() {
     if (film) return;
     speechDone = false; audio.onended = () => { speechDone = true; };
     audio.onerror = () => { speechDone = true; speakSynth(story.beats[bi][1], voices.en, 'en-GB'); };
-    audio.src = `assets/audio/en/${story.id}-${bi}.mp3`; audio.currentTime = 0;
+    audio.src = `${A}audio/en/${story.id}-${bi}.mp3`; audio.currentTime = 0;
     audio.play().catch(err => { speechDone = true; if (err && err.name === 'NotAllowedError') { setPlaying(false); $('#caption').textContent = T('tap'); } });
   }
 }

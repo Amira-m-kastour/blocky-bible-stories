@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bible Stories in 3D · In tribute to Mamdouh Kastour</title>
+<meta name="description" content="165 Bible stories from Genesis to Revelation, told as animated 3D films with narration in English and Arabic. In tribute to Mamdouh Kastour (1950–2020).">
+<meta property="og:title" content="Bible Stories in 3D">
+<meta property="og:description" content="165 Bible stories, from Creation to the New Jerusalem, told as 3D films.">
+<meta property="og:image" content="https://amira-m-kastour.github.io/blocky-bible-stories/3d/og.jpg">
+<meta property="og:url" content="https://amira-m-kastour.github.io/blocky-bible-stories/3d/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1f2a3a">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="../css/style.css?v=3d1">
+<style>.top .logo{background:radial-gradient(circle at 34% 30%,#fff3c8 0,#e0b45a 38%,#9a6a22 72%,#5a3c12 100%);border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,.35)}</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#/"><span class="logo" aria-hidden="true"></span><span data-t="brand">Bible Stories 3D</span></a>
+  <nav><a href="#library" data-t="navStories">Stories</a><a href="#film" data-t="navFilm">Film</a><a href="#tribute" data-t="navTribute">Tribute</a><a href="../" class="newlink" data-t="navOther">Blocky version</a><button id="lang" class="langbtn" data-t="langBtn" lang="ar">العربية</button></nav>
+</header>
+
+<main id="home">
+  <section class="hero" id="tribute">
+    <div class="hero-inner">
+      <figure class="portrait">
+        <img src="../assets/tribute.png" alt="Portrait of Mamdouh Kastour" width="180" height="180">
+      </figure>
+      <div class="dedication">
+        <p class="eyebrow" data-t="eyebrow">In tribute</p>
+        <h1 data-t="h1">In tribute to my father,<br><span>Mamdouh Kastour</span> <em>(1950–2020)</em></h1>
+        <p class="lead" data-t="lead">The stories he loved, from the first light of Creation to the river of life in the new Jerusalem, retold in blocks for every generation of our family.</p>
+        <div class="hero-actions">
+          <a class="btn primary" href="#/story/creation" data-t="begin">Begin at the beginning</a>
+          <a class="btn" href="#library" id="browse">Browse all 165 stories</a>
+          <a class="btn gold" href="../" data-t="navOther">Blocky version</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="film" id="film">
+    <div class="wrap">
+      <div class="film-text">
+        <p class="eyebrow" data-t="filmEyebrow">Featured film</p>
+        <h2 data-t="filmTitle">David and Goliath</h2>
+        <p data-t="filmText">A short film with narration and music, 52 seconds. Every story in the library below is a film too, in English and Arabic.</p>
+      </div>
+      <video controls preload="metadata" playsinline poster="poster.jpg"></video>
+    </div>
+  </section>
+
+  <section class="library" id="library">
+    <div class="wrap">
+      <div class="lib-head">
+        <h2 data-t="library">The Library</h2>
+        <div class="filters">
+          <input id="search" type="search" placeholder="Search stories, people or books" aria-label="Search stories">
+          <div class="chips" role="group" aria-label="Testament">
+            <button class="chip on" data-testament="all" data-t="all">All</button>
+            <button class="chip" data-testament="Old Testament" data-t="ot">Old Testament</button>
+            <button class="chip" data-testament="New Testament" data-t="nt">New Testament</button>
+          </div>
+        </div>
+      </div>
+      <div id="sections"></div>
+      <p id="empty" class="empty" hidden data-t="empty">No stories match your search.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <img src="../assets/tribute.png" alt="" width="44" height="44">
+    <p><span data-t="foot">In tribute to my father, Mamdouh Kastour (1950–2020).</span><br><small data-t="footSmall">Story retellings follow the Bible; scenes are original blocky artwork. Portrait © the Kastour family.</small></p>
+  </div>
+</footer>
+
+<div id="player" class="player" hidden role="dialog" aria-modal="true" aria-label="Story player">
+  <canvas id="stage"></canvas>
+  <video id="filmv" playsinline preload="auto" hidden></video>
+  <button id="bigplay" class="bigplay" hidden data-ta="aPlay" aria-label="Play">&#x25B6;</button>
+  <div class="vignette"></div>
+  <div id="titlecard" class="titlecard"><p class="ref"></p><h2></h2></div>
+  <div id="endcard" class="endcard" hidden>
+    <p class="eyebrow" data-t="end">The end</p>
+    <h2></h2>
+    <p class="ref"></p>
+    <div class="end-actions"><button id="replay" class="btn" data-t="again">Watch again</button><button id="nextstory" class="btn primary">Next story</button></div>
+    <p class="mem"><img src="../assets/tribute.png" alt="" width="28" height="28"> <span data-t="mem">In tribute to Mamdouh Kastour (1950–2020)</span></p>
+  </div>
+  <div id="caption" class="caption" aria-live="polite"></div>
+  <div class="bar">
+    <button id="close" class="icon" data-ta="aBack" aria-label="Back to library" title="Back (Esc)">&#x2190;</button>
+    <div class="now"><strong id="ptitle"></strong><span id="pref"></span></div>
+    <div class="dots" id="dots"></div>
+    <div class="ctrls">
+      <button id="prev" class="icon" data-ta="aPrev" aria-label="Previous scene" title="Previous scene">&#x23EE;</button>
+      <button id="play" class="icon big" aria-label="Pause" title="Play / pause (space)">&#x23F8;</button>
+      <button id="next" class="icon" data-ta="aNext" aria-label="Next scene" title="Next scene">&#x23ED;</button>
+      <button id="voice" class="icon toggle on" aria-pressed="true" data-ta="aVoice" aria-label="Narration" title="Narration">&#x1F50A;</button>
+      <button id="cc" class="icon toggle on" aria-pressed="true" data-ta="aCC" aria-label="Captions" title="Captions">CC</button>
+      <button id="auto" class="icon toggle" aria-pressed="false" data-ta="aAuto" aria-label="Play the next story automatically" title="Autoplay next story">&#x21BB;</button>
+      <button id="fs" class="icon" data-ta="aFs" aria-label="Full screen" title="Full screen">&#x26F6;</button>
+    </div>
+  </div>
+</div>
+
+<script>if(/[?&]debug/.test(location.search)){const d=document.createElement('pre');d.id='dbg';d.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#300;color:#fff;font:12px monospace;max-height:40vh;overflow:auto;margin:0;padding:6px;white-space:pre-wrap';const log=m=>{(document.body||document.documentElement).appendChild(d);d.textContent+=m+'\n'};addEventListener('error',e=>log('error: '+(e.message||e.target&&e.target.src)+' '+(e.filename||'')+':'+(e.lineno||'')),true);addEventListener('unhandledrejection',e=>log('rejection: '+(e.reason&&(e.reason.stack||e.reason))));const ce=console.error;console.error=(...a)=>{log('console.error: '+a.map(x=>x&&x.stack||x).join(' '));ce(...a)};setInterval(()=>{const p=document.getElementById('player');log('t='+Math.round(performance.now())+' hash='+location.hash+' player.hidden='+(p&&p.hidden)+' webgl='+!!document.createElement('canvas').getContext('webgl'))},3000)}</script>
+<script>
+const FILM_HOST = /[?&]local\b/.test(location.search) ? '../films3d/' : 'FILM_HOST_URL';
+// This page shows the smooth 3D films. Story text, timings and narration are shared with the blocky site.
+window.SITE = {
+  assets: '../assets/', filmIndex: '../assets/films/index.json', thumbs: 'thumbs/', films: FILM_HOST,
+  featured: { en: FILM_HOST + 'david-goliath.en.mp4', ar: FILM_HOST + 'david-goliath.ar.mp4' }, featuredPoster: { en: 'poster.jpg', ar: 'poster.jpg' },
+  ui: {
+    en: { title: 'Bible Stories in 3D · In tribute to Mamdouh Kastour', brand: 'Bible Stories 3D', navOther: 'Blocky version',
+      lead: 'The stories he loved, from the first light of Creation to the river of life in the new Jerusalem, retold as 3D films for every generation of our family.',
+      filmText: 'Every story in the library below is a 3D film with narration and music, in English and Arabic.',
+      footSmall: 'Story retellings follow the Bible; scenes are original 3D artwork. Portrait © the Kastour family.' },
+    ar: { title: 'قصص الكتاب المقدس ثلاثية الأبعاد · إهداءً إلى ممدوح قسطور', brand: 'قصص الكتاب المقدس ثلاثية الأبعاد', navOther: 'نسخة المكعبات',
+      lead: 'القصص التي أحبها، من أول نور في الخليقة إلى نهر الحياة في أورشليم الجديدة، نرويها أفلامًا ثلاثية الأبعاد لكل أجيال عائلتنا.',
+      filmText: 'كل قصص المكتبة أفلام ثلاثية الأبعاد بالتعليق الصوتي والموسيقى، بالعربية والإنجليزية.',
+      footSmall: 'القصص مأخوذة من الكتاب المقدس، والمشاهد رسوم ثلاثية الأبعاد أصلية. الصورة © عائلة قسطور.' },
+  },
+};
+</script>
+<script type="module" src="../js/app.js?v=3d1"></script>
+</body>
+</html>

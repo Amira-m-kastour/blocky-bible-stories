@@ -150,3 +150,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, video:focus-visible 
 .bigplay { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); z-index: 5; width: 112px; height: 112px; border-radius: 50%; border: 3px solid #fff; background: rgba(0,0,0,.55); color: #fff; font-size: 48px; line-height: 1; padding-left: 8px; cursor: pointer; box-shadow: 0 6px 30px rgba(0,0,0,.5); }
 .bigplay:hover, .bigplay:focus-visible, .tv .bigplay:focus { background: #d4a73a; color: #1a1a1a; outline: none; }
 .bigplay[hidden] { display: none; }
+
+/* link between the blocky site and the 3D page */
+.top nav a.newlink { color: var(--gold); font-weight: 700; }
+.btn.gold { border-color: var(--gold); color: var(--gold); }
