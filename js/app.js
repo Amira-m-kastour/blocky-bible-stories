@@ -182,7 +182,7 @@ function playerText() {
 async function openStory(id) {
   const s = byId.get(id); if (!s) { location.hash = '#/'; return; }
   if (lang === 'ar') await loadArabic();
-  story = s; $('#film video').pause();
+  story = s; $('#film video').pause(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   if (!FILMS[s.id]) { try { await ensureStage(); } catch (e) { console.error(e); if (story !== s) return; $('#player').hidden = false; $('#caption').textContent = lang === 'ar' ? 'هذا الجهاز لا يدعم العرض ثلاثي الأبعاد.' : 'This device cannot show 3D scenes.'; return; } }
   $('#player').hidden = false; document.body.style.overflow = 'hidden';
   $('#ptitle').textContent = sTitle(s); $('#pref').textContent = sRef(s);
@@ -195,6 +195,8 @@ async function openStory(id) {
   cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(loop);
 }
 function closeStory() {
+  const was = story && story.id;
+  if (TV && was) setTimeout(() => focusEl(document.querySelector(`.card[href="#/story/${was}"]`), true), 60);
   stopFilm(); stopSpeech(); setPlaying(false); cancelAnimationFrame(raf); $('#player').hidden = true; document.body.style.overflow = ''; story = null; document.title = T('title');
   if (document.fullscreenElement) document.exitFullscreen?.();
 }
@@ -241,6 +243,7 @@ function finish() {
   $('#endcard h2').textContent = sTitle(s); $('#endcard .ref').textContent = sRef(s); $('#endcard').hidden = false;
   $('#nextstory').hidden = !nxt; $('#nextstory').textContent = nxt ? T('next')(sTitle(nxt)) : '';
   $('#nextstory').onclick = () => { location.hash = '#/story/' + nxt.id; };
+  if (TV) focusEl(nxt ? $('#nextstory') : $('#replay'));
   if (prefs.auto && nxt) setTimeout(() => { if (ended && story === s) location.hash = '#/story/' + nxt.id; }, 4000);
 }
 function loop(now) {
@@ -268,12 +271,62 @@ $('#voice').onclick = () => { prefs.voice = !prefs.voice; savePrefs(); syncToggl
 $('#cc').onclick = () => { prefs.cc = !prefs.cc; savePrefs(); syncToggles(); };
 $('#auto').onclick = () => { prefs.auto = !prefs.auto; savePrefs(); syncToggles(); };
 $('#fs').onclick = () => { const p = $('#player'); if (document.fullscreenElement) document.exitFullscreen?.(); else p.requestFullscreen?.(); };
+// ------------------------------------------------------------ keyboard and TV remote
+// TV mode (the Android TV app, or ?tv=1): arrow keys move a visible focus between items, OK selects, media keys work.
+const TV = /[?&]tv=1\b/.test(location.search) || /BlockyBibleTV/.test(navigator.userAgent);
+if (TV) document.documentElement.classList.add('tv');
+const ARROWS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'];
+const MEDIA = { MediaPlayPause: 'toggle', MediaPlay: 'play', MediaPause: 'pause', MediaStop: 'pause', MediaTrackNext: 'next', MediaTrackPrevious: 'prev', MediaFastForward: 'next', MediaRewind: 'prev' };
+function focusables(root) {
+  return [...root.querySelectorAll('a[href], button, input, video[controls]')].filter(el => {
+    if (el.disabled || el.closest('[hidden]')) return false;
+    const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden';
+  });
+}
+function focusEl(el, center) { if (!el) return false; el.focus({ preventScroll: true }); el.scrollIntoView({ block: center ? 'center' : 'nearest', inline: 'nearest' }); return true; }
+function moveFocus(key, root) {
+  const list = focusables(root), cur = document.activeElement;
+  if (!list.includes(cur)) return focusEl(list.find(el => { const r = el.getBoundingClientRect(); return r.top >= 60 && r.bottom <= innerHeight; }) || list[0], true);
+  const a = cur.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2;
+  const h = key === 'ArrowLeft' || key === 'ArrowRight', sign = key === 'ArrowRight' || key === 'ArrowDown' ? 1 : -1;
+  let best = null, bestScore = Infinity;
+  for (const el of list) {
+    if (el === cur) continue; const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+    const d = (h ? x - ax : y - ay) * sign; if (d <= 4) continue;
+    const overlap = h ? Math.min(a.bottom, r.bottom) - Math.max(a.top, r.top) : Math.min(a.right, r.right) - Math.max(a.left, r.left);
+    const ortho = overlap > 0 ? 0 : Math.abs(h ? y - ay : x - ax);
+    if (h && overlap <= 0) continue;
+    const score = d + ortho * 3 + (el.closest('.top') && !cur.closest('.top') ? 1e5 : 0); if (score < bestScore) { bestScore = score; best = el; }
+  }
+  return best ? focusEl(best, !h) : false;
+}
+function media(act) {
+  if (act === 'next') return $('#next').click(); if (act === 'prev') return $('#prev').click();
+  if (act === 'toggle' || (act === 'play') !== playing) $('#play').click();
+}
+window.tvBack = () => { if (story) { location.hash = '#library'; return true; } return false; };
 addEventListener('keydown', e => {
-  if (!story) return; const rtl = lang === 'ar';
-  if (e.key === 'Escape' && !document.fullscreenElement) $('#close').click();
-  else if (e.key === ' ') { e.preventDefault(); $('#play').click(); }
-  else if (e.key === (rtl ? 'ArrowLeft' : 'ArrowRight')) $('#next').click();
-  else if (e.key === (rtl ? 'ArrowRight' : 'ArrowLeft')) $('#prev').click();
+  const k = e.key, a = document.activeElement;
+  if (MEDIA[k]) { if (story) { e.preventDefault(); media(MEDIA[k]); } return; }
+  if (story) {
+    const rtl = lang === 'ar', inBar = a && a.closest && a.closest('#player .bar, #endcard');
+    if (k === 'Escape' && !document.fullscreenElement) return $('#close').click();
+    if (TV && ARROWS.includes(k) && (inBar || k === 'ArrowUp' || k === 'ArrowDown')) {
+      e.preventDefault();
+      if (!inBar) return focusEl(!$('#endcard').hidden ? ($('#nextstory').hidden ? $('#replay') : $('#nextstory')) : $('#play'));
+      if (!moveFocus(k, $('#player')) && (k === 'ArrowUp' || k === 'ArrowDown') && $('#endcard').hidden) a.blur();
+      return;
+    }
+    if (k === ' ' || (k === 'Enter' && !inBar)) { e.preventDefault(); $('#play').click(); }
+    else if (k === (rtl ? 'ArrowLeft' : 'ArrowRight')) $('#next').click();
+    else if (k === (rtl ? 'ArrowRight' : 'ArrowLeft')) $('#prev').click();
+    return;
+  }
+  if (!TV) return;
+  if (ARROWS.includes(k)) {
+    if (a && a.tagName === 'INPUT' && (k === 'ArrowLeft' || k === 'ArrowRight') && a.value) return;
+    e.preventDefault(); moveFocus(k, document);
+  } else if (k === 'Enter' && a && a.tagName === 'VIDEO') { e.preventDefault(); a.paused ? a.play() : a.pause(); }
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden && story && playing) setPlaying(false); });
 
@@ -285,3 +338,4 @@ function route() {
   if (m) openStory(m[1]); else if (story) closeStory();
 }
 addEventListener('hashchange', route); route();
+if (TV && !story) focusEl($('.hero .btn.primary'));

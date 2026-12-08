@@ -139,3 +139,10 @@ a { color: inherit; }
 [dir="rtl"] .thumb .film-badge { left: auto; right: 10px; }
 @media (max-width: 760px) { .langbtn { margin-inline-start: 10px; padding: 4px 8px; } [dir="rtl"] .top nav a { margin-right: 10px; } }
 [dir="rtl"] #prev svg, [dir="rtl"] #next svg { transform: scaleX(-1); }
+
+/* keyboard and TV remote focus */
+a:focus-visible, button:focus-visible, input:focus-visible, video:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+.tv a:focus, .tv button:focus, .tv input:focus, .tv video:focus { outline: 4px solid #ffc94d; outline-offset: 4px; }
+.tv .card:focus { transform: scale(1.06); box-shadow: 0 10px 28px rgba(0,0,0,.35); position: relative; z-index: 2; }
+.tv .player .bar button:focus, .tv .endcard button:focus { outline-offset: 2px; box-shadow: 0 0 0 7px rgba(255,201,77,.35); }
+.tv #fs { display: none; }

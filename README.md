@@ -52,6 +52,13 @@ Every story is also rendered as a finished film (`assets/films/`): one video per
 
 English narration is recorded too (`assets/audio/en/`, Piper "Alan" voice), so English and Arabic sound the same on every device; the browser's own voice is only a fallback.
 
+## Android TV app
+
+`android/` holds a small Android TV app that opens the site full screen in TV mode (`?tv=1`): the remote's arrows move a
+highlight, OK selects or plays/pauses, Back closes a story, and the media buttons work. GitHub builds it automatically
+(`.github/workflows/android-tv.yml`) and publishes it as https://amira-m-kastour.github.io/blocky-bible-stories/tv.apk
+for installing on your own TV (it is not on the Play Store). See `android/README.md`.
+
 ## How it works
 
 - `js/engine.js` builds each scene from blocks with [three.js](https://threejs.org): 30 settings (fields, rivers, Egypt, Babylon, the temple, a stable, the sea and more), original blocky characters and animals, props such as the ark, boats and the walls of Jericho, and effects such as rain, fire, the parting sea and light from heaven.

@@ -1,0 +1,42 @@
+name: Build Android TV app
+
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', '.github/workflows/android-tv.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-tv
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Build the app
+        run: gradle -p android :app:assembleDebug --no-daemon --stacktrace
+      - name: Keep a copy with this run
+        uses: actions/upload-artifact@v4
+        with:
+          name: blocky-bible-tv
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Publish as tv.apk on the website
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk tv.apk
+          git config user.name "github-actions[bot]"
+          git config user.email "41898799+github-actions[bot]@users.noreply.github.com"
+          git add tv.apk
+          git commit -m "Build the Android TV app (tv.apk)" || { echo "unchanged"; exit 0; }
+          for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && break; sleep 5; done
