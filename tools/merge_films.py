@@ -5,6 +5,6 @@ out = {}
 for f in sorted(os.listdir(D)):
     if f.startswith('index.part'):
         for k, v in json.load(open(os.path.join(D, f))).items():
-            if all(os.path.exists(os.path.join(D, k + ext)) for ext in ('.mp4', '.en.m4a', '.ar.m4a', '.en.vtt', '.ar.vtt')): out[k] = v
+            if all(os.path.exists(os.path.join(D, k + ext)) for ext in ('.en.mp4', '.ar.mp4', '.en.vtt', '.ar.vtt')): out[k] = v
 json.dump(out, open(os.path.join(D, 'index.json'), 'w'), separators=(',', ':'))
 print('films in index:', len(out))

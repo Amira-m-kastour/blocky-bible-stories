@@ -2,7 +2,8 @@
 and an Arabic soundtrack (narration + music bed) and captions, synced by the app.
 
 usage: python3 tools/film_render.py [story-id ...]      (no ids = all stories, skipping finished ones)
-Outputs in assets/films/: <id>.mp4, <id>.en.m4a, <id>.ar.m4a, <id>.en.vtt, <id>.ar.vtt, and index.json
+Outputs in assets/films/: <id>.en.mp4 and <id>.ar.mp4 (picture with that language's soundtrack inside),
+<id>.en.vtt, <id>.ar.vtt, and index.json
 (per story: duration and the start time of every scene).
 """
 import hashlib, base64, json, mimetypes, os, re, subprocess, sys, time
@@ -108,14 +109,17 @@ def main():
                     a = int((starts[i] + LEAD + (TITLE if i == 0 else 0)) * SR); mix[a:a + len(x)] += x[:max(0, len(mix) - a)] * .95
                 mix = mix / max(1e-6, np.abs(mix).max()) * .9
                 sf.write(TMP + '/mix.wav', mix.astype('float32'), SR)
-                subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', TMP + '/mix.wav', '-c:a', 'aac', '-b:a', '56k', '-ac', '1', f'{FILMS}/{sid}.{lang}.m4a'], check=True)
+                subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', TMP + '/mix.wav', '-c:a', 'aac', '-b:a', '56k', '-ac', '1', TMP + f'/{lang}.m4a'], check=True)
+                subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', tmp, '-i', TMP + f'/{lang}.m4a', '-map', '0:v:0', '-map', '1:a:0', '-c', 'copy',
+                                '-movflags', '+faststart', '-metadata:s:a:0', 'language=' + ('ara' if lang == 'ar' else 'eng'), TMP + f'/{lang}.mp4'], check=True)
+                os.replace(TMP + f'/{lang}.mp4', f'{FILMS}/{sid}.{lang}.mp4')
                 with open(f'{FILMS}/{sid}.{lang}.vtt', 'w', encoding='utf-8') as v:
                     v.write('WEBVTT\n\n')
                     for i in range(s['n']):
                         a = starts[i] + (TITLE if i == 0 else 0); e = starts[i] + durs[i]
                         txt = en_text[(sid, i)] if lang == 'en' else strip(ar_lines[(sid, i)])
                         v.write(f'{i + 1}\n{vtt_time(a)} --> {vtt_time(e)}\n{txt}\n\n')
-            os.replace(tmp, f'{FILMS}/{sid}.mp4')
+            os.remove(tmp)
             index[sid] = {'duration': round(T, 2), 'starts': [round(x + (TITLE if i == 0 else 0), 2) for i, x in enumerate(starts)]}
             json.dump(index, open(INDEX, 'w'), indent=0)
             print(f'film {sid}: {T:.0f}s video, {nframes} frames in {time.time() - t0:.0f}s', flush=True)

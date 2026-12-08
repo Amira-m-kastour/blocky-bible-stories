@@ -73,7 +73,7 @@ function applyLanguage() {
   document.querySelectorAll('[data-t]').forEach(el => { const v = UI[lang][el.dataset.t]; if (typeof v === 'string') el.innerHTML = v; });
   document.querySelectorAll('[data-ta]').forEach(el => el.setAttribute('aria-label', UI[lang][el.dataset.ta]));
   $('#browse').textContent = T('browse')(STORIES.length); $('#search').placeholder = T('search'); $('#search').setAttribute('aria-label', T('aSearch')); $('.chips').setAttribute('aria-label', T('aTestament')); $('#player').setAttribute('aria-label', T('aPlayer'));
-  $('#film video').src = lang === 'ar' ? 'assets/david-and-goliath-ar.mp4' : 'assets/david-and-goliath.mp4';
+  if (!story) $('#film video').src = lang === 'ar' ? 'assets/david-and-goliath-ar.mp4' : 'assets/david-and-goliath.mp4';
   $('#film video').poster = lang === 'ar' ? 'assets/film-poster-ar.jpg' : 'assets/film-poster.jpg';
   if (!story) document.title = T('title');
 }
@@ -81,7 +81,7 @@ $('#lang').addEventListener('click', async () => {
   lang = lang === 'ar' ? 'en' : 'ar'; try { localStorage.setItem('bbs-lang', lang); } catch (e) { }
   const u = new URL(location.href); u.searchParams.set('lang', lang); history.replaceState(null, '', u);
   if (lang === 'ar') await loadArabic(); applyLanguage(); renderLibrary(); if (story) playerText();
-  if (film && story) { const t = filmV.currentTime; filmA.src = `assets/films/${story.id}.${lang}.m4a`; filmA.currentTime = t; if (playing) filmA.play().catch(() => { }); }
+  if (film && story) filmLang();
 });
 
 // ------------------------------------------------------------ library
@@ -131,28 +131,45 @@ const audio = new Audio(); audio.preload = 'auto';
 
 
 // ------------------------------------------------------------ finished films (assets/films)
-const filmV = $('#filmv'); const filmA = new Audio(); filmA.preload = 'auto';
+// One file per language with the sound inside ({id}.{lang}.mp4): many TV and phone
+// browsers refuse to play a second, separate audio stream next to a video.
+const filmV = $('#filmv');
 let film = null;
-filmV.addEventListener('waiting', () => filmA.pause());
-filmV.addEventListener('playing', () => { if (playing && film) { filmA.currentTime = filmV.currentTime; filmA.play().catch(() => { }); } });
-filmV.addEventListener('error', () => { if (film && filmV.getAttribute('src')) { setPlaying(false); $('#caption').textContent = T('noFilm'); } });
+const bigPlay = $('#bigplay');
+function showBigPlay(on) { bigPlay.hidden = !on; if (on && TV) focusEl(bigPlay, true); }
+bigPlay.onclick = () => { showBigPlay(false); setPlaying(true); };
+filmV.addEventListener('error', () => { if (film && filmV.getAttribute('src')) { setPlaying(false); showBigPlay(false); $('#caption').textContent = T('noFilm'); } });
+function unloadFeatured() { const v = $('#film video'); v.pause(); v.removeAttribute('src'); v.load(); }
 function startFilm(s) {
   film = FILMS[s.id]; filmV.hidden = false; $('#stage').style.visibility = 'hidden'; $('#titlecard').classList.add('gone');
-  filmV.src = `assets/films/${s.id}.mp4`; filmA.src = `assets/films/${s.id}.${lang}.m4a`; filmA.muted = !prefs.voice;
-  filmV.currentTime = 0; filmA.currentTime = 0; filmV.onended = () => { if (story === s) finish(); };
+  unloadFeatured(); showBigPlay(false);
+  filmV.muted = !prefs.voice; filmV.src = `assets/films/${s.id}.${lang}.mp4`; filmV.load();
+  filmV.onended = () => { if (story === s) finish(); };
 }
-function stopFilm() { film = null; filmV.pause(); filmA.pause(); filmV.hidden = true; filmV.removeAttribute('src'); filmV.load(); $('#stage').style.visibility = ''; }
+function filmLang() {
+  const t = filmV.currentTime, wasPlaying = playing && !ended;
+  filmV.pause(); filmV.src = `assets/films/${story.id}.${lang}.mp4`; filmV.load();
+  filmV.addEventListener('loadedmetadata', () => { try { filmV.currentTime = t; } catch (e) { } if (wasPlaying) filmPlay(true); }, { once: true });
+}
+function stopFilm() { film = null; showBigPlay(false); filmV.pause(); filmV.hidden = true; filmV.removeAttribute('src'); filmV.load(); $('#stage').style.visibility = ''; }
 function filmPlay(p) {
   if (!film) return;
-  if (p) { filmA.currentTime = filmV.currentTime; Promise.all([filmV.play(), filmA.play()]).catch(err => { if (err && err.name === 'NotAllowedError') { filmV.pause(); filmA.pause(); playing = false; $('#play').innerHTML = ICON.play; $('#caption').textContent = T('tap'); } }); }
-  else { filmV.pause(); filmA.pause(); }
+  if (p) {
+    showBigPlay(false);
+    const pr = filmV.play();
+    if (pr && pr.catch) pr.catch(err => {
+      if (!film || !err || err.name !== 'NotAllowedError') return;
+      playing = false; $('#play').innerHTML = ICON.play; $('#play').setAttribute('aria-label', T('aPlay'));
+      $('#caption').textContent = ''; showBigPlay(true);
+    });
+  } else filmV.pause();
 }
 function filmSeek(i) {
-  if (!film) return; const t = film.starts[Math.max(0, Math.min(film.starts.length - 1, i))] + .05; filmV.currentTime = t; filmA.currentTime = t;
+  if (!film) return; const t = film.starts[Math.max(0, Math.min(film.starts.length - 1, i))] + .05; filmV.currentTime = t;
   if (ended) { ended = false; $('#endcard').hidden = true; setPlaying(true); }
 }
 function filmTick() {
-  const ct = filmV.currentTime; if (Math.abs(filmA.currentTime - ct) > .3 && !filmA.paused) filmA.currentTime = ct;
+  const ct = filmV.currentTime;
   let k = 0; while (k + 1 < film.starts.length && ct + .08 >= film.starts[k + 1]) k++;
   if (k !== bi) { bi = k; $('#dots').querySelectorAll('button').forEach((b, j) => { b.classList.toggle('cur', j === bi); b.classList.toggle('done', j < bi); }); }
   const cap = ct >= film.starts[0] - .2 && ct < film.duration - 3.5 ? sCap(story, bi) : '';
@@ -182,7 +199,7 @@ function playerText() {
 async function openStory(id) {
   const s = byId.get(id); if (!s) { location.hash = '#/'; return; }
   if (lang === 'ar') await loadArabic();
-  story = s; $('#film video').pause(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  story = s; $('#film video').pause(); showBigPlay(false); if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   if (!FILMS[s.id]) { try { await ensureStage(); } catch (e) { console.error(e); if (story !== s) return; $('#player').hidden = false; $('#caption').textContent = lang === 'ar' ? 'هذا الجهاز لا يدعم العرض ثلاثي الأبعاد.' : 'This device cannot show 3D scenes.'; return; } }
   $('#player').hidden = false; document.body.style.overflow = 'hidden';
   $('#ptitle').textContent = sTitle(s); $('#pref').textContent = sRef(s);
@@ -199,6 +216,7 @@ function closeStory() {
   if (TV && was) setTimeout(() => focusEl(document.querySelector(`.card[href="#/story/${was}"]`), true), 60);
   stopFilm(); stopSpeech(); setPlaying(false); cancelAnimationFrame(raf); $('#player').hidden = true; document.body.style.overflow = ''; story = null; document.title = T('title');
   if (document.fullscreenElement) document.exitFullscreen?.();
+  const fv = $('#film video'); if (!fv.getAttribute('src')) fv.src = lang === 'ar' ? 'assets/david-and-goliath-ar.mp4' : 'assets/david-and-goliath.mp4';
 }
 function goBeat(i) {
   if (!story) return; ended = false; $('#endcard').hidden = true; bi = Math.max(0, Math.min(story.beats.length - 1, i)); t = 0;
@@ -239,7 +257,7 @@ function setPlaying(p) {
   else { if (synth && synth.paused) synth.resume(); if (lang === 'ar' && audio.src && audio.paused && !speechDone) audio.play().catch(() => { }); }
 }
 function finish() {
-  ended = true; setPlaying(false); stopSpeech(); if (film) { filmV.pause(); filmA.pause(); } const s = story; const idx = STORIES.indexOf(s); const nxt = STORIES[idx + 1];
+  ended = true; setPlaying(false); stopSpeech(); if (film) filmV.pause(); const s = story; const idx = STORIES.indexOf(s); const nxt = STORIES[idx + 1];
   $('#endcard h2').textContent = sTitle(s); $('#endcard .ref').textContent = sRef(s); $('#endcard').hidden = false;
   $('#nextstory').hidden = !nxt; $('#nextstory').textContent = nxt ? T('next')(sTitle(nxt)) : '';
   $('#nextstory').onclick = () => { location.hash = '#/story/' + nxt.id; };
@@ -267,7 +285,7 @@ $('#play').onclick = () => {
 $('#prev').onclick = () => film ? filmSeek(bi - 1) : goBeat(bi - 1);
 $('#next').onclick = () => { if (film) { if (bi < story.beats.length - 1) filmSeek(bi + 1); else finish(); return; } if (bi < story.beats.length - 1) goBeat(bi + 1); else finish(); };
 $('#replay').onclick = () => { if (film) { filmSeek(0); if (!playing) setPlaying(true); return; } setPlaying(true); goBeat(0); };
-$('#voice').onclick = () => { prefs.voice = !prefs.voice; savePrefs(); syncToggles(); filmA.muted = !prefs.voice; if (!prefs.voice) stopSpeech(); else if (playing) speak(); };
+$('#voice').onclick = () => { prefs.voice = !prefs.voice; savePrefs(); syncToggles(); filmV.muted = !prefs.voice; if (!prefs.voice) stopSpeech(); else if (playing) speak(); };
 $('#cc').onclick = () => { prefs.cc = !prefs.cc; savePrefs(); syncToggles(); };
 $('#auto').onclick = () => { prefs.auto = !prefs.auto; savePrefs(); syncToggles(); };
 $('#fs').onclick = () => { const p = $('#player'); if (document.fullscreenElement) document.exitFullscreen?.(); else p.requestFullscreen?.(); };

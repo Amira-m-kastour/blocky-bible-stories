@@ -48,7 +48,7 @@ https://amira-m-kastour.github.io/blocky-bible-stories/?lang=ar
 
 ## Films
 
-Every story is also rendered as a finished film (`assets/films/`): one video per story (960×540, 24 fps) with an English and an Arabic soundtrack (recorded narration and a music bed), captions in both languages, and a bilingual title card and closing card with the dedication. When a story has a film, the player shows it and switches soundtrack and captions with the language; stories without one play live. `tools/film_render.py` renders the films, and `tools/merge_films.py` updates `assets/films/index.json`.
+Every story is also rendered as a finished film (`assets/films/`): one video per story and language (`<id>.en.mp4`, `<id>.ar.mp4`, 960×540, 24 fps) with the soundtrack built in (recorded narration and a music bed), captions in both languages, and a bilingual title card and closing card with the dedication. When a story has a film, the player shows it and switches to the other language's file (keeping its place) when the language changes; the sound is inside the video because many TV and phone browsers won't play a separate audio track next to a video; stories without one play live. `tools/film_render.py` renders the films, and `tools/merge_films.py` updates `assets/films/index.json`.
 
 English narration is recorded too (`assets/audio/en/`, Piper "Alan" voice), so English and Arabic sound the same on every device; the browser's own voice is only a fallback.
 
@@ -69,7 +69,7 @@ for installing on your own TV (it is not on the Play Store). See `android/README
    'Moses stretched out his hand over the sea, and the Lord drove the waters back with a strong wind.'],
   ```
 
-- `js/app.js` runs the library and the player. It plays each story's film with the soundtrack for the chosen language; if a film cannot be found it falls back to the live 3D scene with recorded narration (and the browser's own voice as a last resort).
+- `js/app.js` runs the library and the player. It plays each story's film in the chosen language, and shows a large Play button if the browser blocks playback with sound; if a film cannot be found it falls back to the live 3D scene with recorded narration (and the browser's own voice as a last resort).
 
 ## Depiction choices
 

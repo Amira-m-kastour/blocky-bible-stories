@@ -78,7 +78,8 @@
 
 <div id="player" class="player" hidden role="dialog" aria-modal="true" aria-label="Story player">
   <canvas id="stage"></canvas>
-  <video id="filmv" playsinline muted preload="auto" hidden></video>
+  <video id="filmv" playsinline preload="auto" hidden></video>
+  <button id="bigplay" class="bigplay" hidden data-ta="aPlay" aria-label="Play">&#x25B6;</button>
   <div class="vignette"></div>
   <div id="titlecard" class="titlecard"><p class="ref"></p><h2></h2></div>
   <div id="endcard" class="endcard" hidden>
@@ -106,6 +107,6 @@
 </div>
 
 <script>if(/[?&]debug/.test(location.search)){const d=document.createElement('pre');d.id='dbg';d.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#300;color:#fff;font:12px monospace;max-height:40vh;overflow:auto;margin:0;padding:6px;white-space:pre-wrap';const log=m=>{(document.body||document.documentElement).appendChild(d);d.textContent+=m+'\n'};addEventListener('error',e=>log('error: '+(e.message||e.target&&e.target.src)+' '+(e.filename||'')+':'+(e.lineno||'')),true);addEventListener('unhandledrejection',e=>log('rejection: '+(e.reason&&(e.reason.stack||e.reason))));const ce=console.error;console.error=(...a)=>{log('console.error: '+a.map(x=>x&&x.stack||x).join(' '));ce(...a)};setInterval(()=>{const p=document.getElementById('player');log('t='+Math.round(performance.now())+' hash='+location.hash+' player.hidden='+(p&&p.hidden)+' webgl='+!!document.createElement('canvas').getContext('webgl'))},3000)}</script>
-<script type="module" src="js/app.js?v=tv1"></script>
+<script type="module" src="js/app.js?v=sf1"></script>
 </body>
 </html>
