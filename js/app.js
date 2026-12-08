@@ -25,25 +25,25 @@ const UI = {
     eyebrow: 'In tribute', h1: 'In tribute to my father,<br><span>Mamdouh Kastour</span> <em>(1950–2020)</em>',
     lead: 'The stories he loved, from the first light of Creation to the river of life in the new Jerusalem, retold in blocks for every generation of our family.',
     begin: 'Begin at the beginning', browse: n => `Browse all ${n} stories`,
-    filmEyebrow: 'Featured film', filmTitle: 'David and Goliath', filmText: 'A fully rendered short film with narration and music, 52 seconds. Every other story in the library plays live in your browser.',
+    filmEyebrow: 'Featured film', filmTitle: 'David and Goliath', filmText: 'A short film with narration and music, 52 seconds. Every story in the library below is a film too, in English and Arabic.',
     library: 'The Library', search: 'Search stories, people or books', all: 'All', ot: 'Old Testament', nt: 'New Testament', empty: 'No stories match your search.',
     count: n => `${n} ${n === 1 ? 'story' : 'stories'}`, mins: n => `${n} min`, film: 'Film',
     foot: 'In tribute to my father, Mamdouh Kastour (1950–2020).', footSmall: 'Story retellings follow the Bible; scenes are original blocky artwork. Portrait © the Kastour family.',
     end: 'The end', again: 'Watch again', next: t => 'Next: ' + t, mem: 'In tribute to Mamdouh Kastour (1950–2020)', tap: 'Tap play to start with sound',
-    aBack: 'Back to library', aPrev: 'Previous scene', aNext: 'Next scene', aPlay: 'Play', aPause: 'Pause', aVoice: 'Narration', aCC: 'Captions', aAuto: 'Play the next story automatically', aFs: 'Full screen', scene: n => 'Scene ' + n,
+    aBack: 'Back to library', aPrev: 'Previous scene', aNext: 'Next scene', aPlay: 'Play', aPause: 'Pause', aVoice: 'Narration', aCC: 'Captions', aAuto: 'Play the next story automatically', aFs: 'Full screen', scene: n => 'Scene ' + n, aSearch: 'Search stories', aTestament: 'Testament', aPlayer: 'Story player', noFilm: 'This film could not be loaded. Check your connection and try again.',
   },
   ar: {
     title: 'قصص الكتاب المقدس بالمكعبات · إهداءً إلى ممدوح قسطور', brand: 'قصص الكتاب المقدس بالمكعبات', navStories: 'القصص', navFilm: 'الفيلم', navTribute: 'الإهداء', langBtn: 'English',
     eyebrow: 'إهداء', h1: 'إهداءً إلى أبي،<br><span>ممدوح قسطور</span> <em>(١٩٥٠–٢٠٢٠)</em>',
     lead: 'القصص التي أحبها، من أول نور في الخليقة إلى نهر الحياة في أورشليم الجديدة، نرويها بالمكعبات لكل أجيال عائلتنا.',
     begin: 'ابدأ من البداية', browse: n => `تصفّح القصص كلها (${arNum(n)})`,
-    filmEyebrow: 'الفيلم المميز', filmTitle: 'داود وجليات', filmText: 'فيلم قصير كامل بالتعليق الصوتي العربي والموسيقى، مدته دقيقة واحدة. أما بقية القصص فتُعرض مباشرة في متصفحك.',
+    filmEyebrow: 'الفيلم المميز', filmTitle: 'داود وجليات', filmText: 'فيلم قصير بالتعليق الصوتي العربي والموسيقى، مدته دقيقة واحدة. وكل قصص المكتبة أفلام أيضًا بالعربية والإنجليزية.',
     library: 'المكتبة', search: 'ابحث عن قصة أو شخص أو سفر', all: 'الكل', ot: 'العهد القديم', nt: 'العهد الجديد', empty: 'لا توجد قصص مطابقة لبحثك.',
     count: n => n === 1 ? 'قصة واحدة' : n === 2 ? 'قصتان' : n <= 10 ? `${arNum(n)} قصص` : `${arNum(n)} قصة`,
     mins: n => n === 1 ? 'دقيقة' : n === 2 ? 'دقيقتان' : `${arNum(n)} دقائق`, film: 'فيلم',
     foot: 'إهداءً إلى أبي، ممدوح قسطور (١٩٥٠–٢٠٢٠).', footSmall: 'القصص مأخوذة من الكتاب المقدس، والمشاهد رسوم مكعبات أصلية. الصورة © عائلة قسطور.',
     end: 'النهاية', again: 'شاهد مرة أخرى', next: t => 'القصة التالية: ' + t, mem: 'إهداءً إلى ممدوح قسطور (١٩٥٠–٢٠٢٠)', tap: 'اضغط زر التشغيل للبدء بالصوت',
-    aBack: 'العودة إلى المكتبة', aPrev: 'المشهد السابق', aNext: 'المشهد التالي', aPlay: 'تشغيل', aPause: 'إيقاف مؤقت', aVoice: 'الراوي', aCC: 'الترجمة المكتوبة', aAuto: 'تشغيل القصة التالية تلقائيًا', aFs: 'ملء الشاشة', scene: n => 'المشهد ' + arNum(n),
+    aBack: 'العودة إلى المكتبة', aPrev: 'المشهد السابق', aNext: 'المشهد التالي', aPlay: 'تشغيل', aPause: 'إيقاف مؤقت', aVoice: 'الراوي', aCC: 'الترجمة المكتوبة', aAuto: 'تشغيل القصة التالية تلقائيًا', aFs: 'ملء الشاشة', scene: n => 'المشهد ' + arNum(n), aSearch: 'البحث في القصص', aTestament: 'العهد', aPlayer: 'مشغل القصة', noFilm: 'تعذّر تحميل هذا الفيلم. تحقّق من اتصالك وحاول مرة أخرى.',
   },
 };
 const T = k => UI[lang][k];
@@ -72,7 +72,7 @@ function applyLanguage() {
   const html = document.documentElement; html.lang = lang; html.dir = lang === 'ar' ? 'rtl' : 'ltr';
   document.querySelectorAll('[data-t]').forEach(el => { const v = UI[lang][el.dataset.t]; if (typeof v === 'string') el.innerHTML = v; });
   document.querySelectorAll('[data-ta]').forEach(el => el.setAttribute('aria-label', UI[lang][el.dataset.ta]));
-  $('#browse').textContent = T('browse')(STORIES.length); $('#search').placeholder = T('search');
+  $('#browse').textContent = T('browse')(STORIES.length); $('#search').placeholder = T('search'); $('#search').setAttribute('aria-label', T('aSearch')); $('.chips').setAttribute('aria-label', T('aTestament')); $('#player').setAttribute('aria-label', T('aPlayer'));
   $('#film video').src = lang === 'ar' ? 'assets/david-and-goliath-ar.mp4' : 'assets/david-and-goliath.mp4';
   $('#film video').poster = lang === 'ar' ? 'assets/film-poster-ar.jpg' : 'assets/film-poster.jpg';
   if (!story) document.title = T('title');
@@ -80,7 +80,7 @@ function applyLanguage() {
 $('#lang').addEventListener('click', async () => {
   lang = lang === 'ar' ? 'en' : 'ar'; try { localStorage.setItem('bbs-lang', lang); } catch (e) { }
   const u = new URL(location.href); u.searchParams.set('lang', lang); history.replaceState(null, '', u);
-  if (lang === 'ar') await loadArabic(); applyLanguage(); renderLibrary();
+  if (lang === 'ar') await loadArabic(); applyLanguage(); renderLibrary(); if (story) playerText();
   if (film && story) { const t = filmV.currentTime; filmA.src = `assets/films/${story.id}.${lang}.m4a`; filmA.currentTime = t; if (playing) filmA.play().catch(() => { }); }
 });
 
@@ -98,7 +98,7 @@ function renderLibrary() {
 }
 function card(s) {
   const mins = Math.max(1, Math.round((FILMS[s.id] ? FILMS[s.id].duration : s.beats.reduce((a, b) => a + beatSeconds(b[1]), 0)) / 60));
-  return `<a class="card" href="#/story/${s.id}"><div class="thumb" style="background-image:url('assets/thumbs/${s.id}.jpg')">${s.film ? `<span class="film-badge">${T('film')}</span>` : ''}<span class="play" aria-hidden="true">&#9654;</span></div><div class="meta"><strong>${esc(sTitle(s))}</strong><span>${esc(sRef(s))} · ${T('mins')(mins)}</span></div></a>`;
+  return `<a class="card" href="#/story/${s.id}"><div class="thumb" style="background-image:url('assets/thumbs/${s.id}.jpg')"><span class="play" aria-hidden="true">&#9654;</span></div><div class="meta"><strong>${esc(sTitle(s))}</strong><span>${esc(sRef(s))} · ${T('mins')(mins)}</span></div></a>`;
 }
 $('#search').addEventListener('input', e => { query = e.target.value; renderLibrary(); });
 document.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => { document.querySelectorAll('.chip').forEach(x => x.classList.remove('on')); c.classList.add('on'); testament = c.dataset.testament; renderLibrary(); }));
@@ -116,7 +116,7 @@ const ICON = {
 for (const k of ['back', 'prev', 'next', 'voice', 'auto', 'fs']) { const el = document.getElementById(k === 'back' ? 'close' : k); if (el) el.innerHTML = ICON[k]; }
 
 // ------------------------------------------------------------ narration
-// English: the browser's own voice. Arabic: recorded clips (assets/audio/ar), falling back to a device Arabic voice.
+// Live 3D mode only (used when a story has no film): recorded clips in assets/audio/{en,ar}, falling back to a device voice.
 const synth = window.speechSynthesis;
 const voices = { en: null, ar: null };
 function pickVoices() {
@@ -133,6 +133,9 @@ const audio = new Audio(); audio.preload = 'auto';
 // ------------------------------------------------------------ finished films (assets/films)
 const filmV = $('#filmv'); const filmA = new Audio(); filmA.preload = 'auto';
 let film = null;
+filmV.addEventListener('waiting', () => filmA.pause());
+filmV.addEventListener('playing', () => { if (playing && film) { filmA.currentTime = filmV.currentTime; filmA.play().catch(() => { }); } });
+filmV.addEventListener('error', () => { if (film && filmV.getAttribute('src')) { setPlaying(false); $('#caption').textContent = T('noFilm'); } });
 function startFilm(s) {
   film = FILMS[s.id]; filmV.hidden = false; $('#stage').style.visibility = 'hidden'; $('#titlecard').classList.add('gone');
   filmV.src = `assets/films/${s.id}.mp4`; filmA.src = `assets/films/${s.id}.${lang}.m4a`; filmA.muted = !prefs.voice;
@@ -144,10 +147,13 @@ function filmPlay(p) {
   if (p) { filmA.currentTime = filmV.currentTime; Promise.all([filmV.play(), filmA.play()]).catch(err => { if (err && err.name === 'NotAllowedError') { filmV.pause(); filmA.pause(); playing = false; $('#play').innerHTML = ICON.play; $('#caption').textContent = T('tap'); } }); }
   else { filmV.pause(); filmA.pause(); }
 }
-function filmSeek(i) { if (!film) return; const t = film.starts[Math.max(0, Math.min(film.starts.length - 1, i))]; filmV.currentTime = t; filmA.currentTime = t; }
+function filmSeek(i) {
+  if (!film) return; const t = film.starts[Math.max(0, Math.min(film.starts.length - 1, i))] + .05; filmV.currentTime = t; filmA.currentTime = t;
+  if (ended) { ended = false; $('#endcard').hidden = true; setPlaying(true); }
+}
 function filmTick() {
   const ct = filmV.currentTime; if (Math.abs(filmA.currentTime - ct) > .3 && !filmA.paused) filmA.currentTime = ct;
-  let k = 0; while (k + 1 < film.starts.length && ct >= film.starts[k + 1]) k++;
+  let k = 0; while (k + 1 < film.starts.length && ct + .08 >= film.starts[k + 1]) k++;
   if (k !== bi) { bi = k; $('#dots').querySelectorAll('button').forEach((b, j) => { b.classList.toggle('cur', j === bi); b.classList.toggle('done', j < bi); }); }
   const cap = ct >= film.starts[0] - .2 && ct < film.duration - 3.5 ? sCap(story, bi) : '';
   if ($('#caption').textContent !== cap && playing) $('#caption').textContent = cap;
@@ -165,10 +171,18 @@ async function ensureStage() {
   if (innerWidth < 800) stage.sun.shadow.mapSize.set(1024, 1024);
   addEventListener('resize', () => stage && stage.resize());
 }
+function playerText() {
+  const s = story; $('#ptitle').textContent = sTitle(s); $('#pref').textContent = sRef(s);
+  $('#titlecard h2').textContent = sTitle(s); $('#titlecard .ref').textContent = sRef(s); document.title = sTitle(s) + ' · ' + T('brand');
+  $('#dots').querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-label', T('scene')(i + 1)));
+  $('#play').setAttribute('aria-label', playing ? T('aPause') : T('aPlay'));
+  if (!$('#endcard').hidden) { const nxt = STORIES[STORIES.indexOf(s) + 1]; $('#endcard h2').textContent = sTitle(s); $('#endcard .ref').textContent = sRef(s); if (nxt) $('#nextstory').textContent = T('next')(sTitle(nxt)); }
+  else if (film && !playing && $('#caption').textContent) $('#caption').textContent = sCap(s, bi);
+}
 async function openStory(id) {
   const s = byId.get(id); if (!s) { location.hash = '#/'; return; }
   if (lang === 'ar') await loadArabic();
-  story = s;
+  story = s; $('#film video').pause();
   if (!FILMS[s.id]) { try { await ensureStage(); } catch (e) { console.error(e); if (story !== s) return; $('#player').hidden = false; $('#caption').textContent = lang === 'ar' ? 'هذا الجهاز لا يدعم العرض ثلاثي الأبعاد.' : 'This device cannot show 3D scenes.'; return; } }
   $('#player').hidden = false; document.body.style.overflow = 'hidden';
   $('#ptitle').textContent = sTitle(s); $('#pref').textContent = sRef(s);
@@ -243,13 +257,13 @@ function loop(now) {
 // controls
 $('#close').onclick = () => { location.hash = '#library'; };
 $('#play').onclick = () => {
-  if (film) { if (ended) { ended = false; $('#endcard').hidden = true; filmSeek(0); } setPlaying(!playing); return; }
+  if (film) { if (ended) { filmSeek(0); return; } setPlaying(!playing); return; }
   if (ended) { setPlaying(true); goBeat(0); return; }
   setPlaying(!playing); if (playing) { $('#caption').textContent = sCap(story, bi); if (speechDone && t < dur) speak(); }
 };
 $('#prev').onclick = () => film ? filmSeek(bi - 1) : goBeat(bi - 1);
 $('#next').onclick = () => { if (film) { if (bi < story.beats.length - 1) filmSeek(bi + 1); else finish(); return; } if (bi < story.beats.length - 1) goBeat(bi + 1); else finish(); };
-$('#replay').onclick = () => { if (film) { ended = false; $('#endcard').hidden = true; filmSeek(0); setPlaying(true); return; } setPlaying(true); goBeat(0); };
+$('#replay').onclick = () => { if (film) { filmSeek(0); if (!playing) setPlaying(true); return; } setPlaying(true); goBeat(0); };
 $('#voice').onclick = () => { prefs.voice = !prefs.voice; savePrefs(); syncToggles(); filmA.muted = !prefs.voice; if (!prefs.voice) stopSpeech(); else if (playing) speak(); };
 $('#cc').onclick = () => { prefs.cc = !prefs.cc; savePrefs(); syncToggles(); };
 $('#auto').onclick = () => { prefs.auto = !prefs.auto; savePrefs(); syncToggles(); };

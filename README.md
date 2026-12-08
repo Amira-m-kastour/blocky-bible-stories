@@ -10,7 +10,7 @@ Photo: Kastour family. All rights reserved; the portrait is not covered by this 
 
 ---
 
-165 Bible stories, from Creation to the new Jerusalem, told as animated blocky 3D scenes with narration and captions. Every story plays live in the browser; nothing has to be installed.
+165 Bible stories, from Creation to the new Jerusalem, told as animated blocky films with narration and captions in English and Arabic. Everything plays in the browser; nothing has to be installed.
 
 **Open the website:** https://amira-m-kastour.github.io/blocky-bible-stories/
 
@@ -62,7 +62,7 @@ English narration is recorded too (`assets/audio/en/`, Piper "Alan" voice), so E
    'Moses stretched out his hand over the sea, and the Lord drove the waters back with a strong wind.'],
   ```
 
-- `js/app.js` runs the library and the player. Narration uses the browser's own voice (Web Speech API), so it works offline once the page has loaded; captions are always available.
+- `js/app.js` runs the library and the player. It plays each story's film with the soundtrack for the chosen language; if a film cannot be found it falls back to the live 3D scene with recorded narration (and the browser's own voice as a last resort).
 
 ## Depiction choices
 
