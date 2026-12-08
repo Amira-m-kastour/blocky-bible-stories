@@ -169,6 +169,9 @@ function buildTerrain(T) {
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
   const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: T.checkTex ? .3 : .93, metalness: 0, map: T.checkTex || groundDetail() })); m.receiveShadow = true; m.castShadow = false; m.userData.terrain = true;
   const grp = new THREE.Group(); grp.add(m); grp.userData.terrain = true;
+  { let mn = 1e9, r = 0, g2 = 0, b2 = 0, n2 = 0; for (let i = 0; i < nx; i++) for (const j of [0, nz - 1]) { const p = (j * nx + i) * 3; mn = Math.min(mn, pos[p + 1]); r += col[p]; g2 += col[p + 1]; b2 += col[p + 2]; n2++; }
+    for (let i = 1; i < pos.length; i += 3) mn = Math.min(mn, pos[i]);
+    const ap = new THREE.Mesh(new THREE.PlaneGeometry(900, 900).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: new THREE.Color(r / n2, g2 / n2, b2 / n2), roughness: .95 })); ap.position.set((x0 + x1) / 2, mn - .06, (z0 + z1) / 2); ap.receiveShadow = true; grp.add(ap); }
   // grass tufts on grassy ground near the stage
   const spots = []; const R = rng(99);
   for (let x = Math.max(x0, -28); x <= Math.min(x1, 28); x++) for (let z = Math.max(z0, -22); z <= Math.min(z1, 14); z++) { if (TOP.get(x + ',' + z) !== 'grass') continue; for (let k = 0; k < 2; k++) if (R() < .55) spots.push(x + R() - .5, z + R() - .5); }

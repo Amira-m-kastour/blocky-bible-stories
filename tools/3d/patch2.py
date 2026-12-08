@@ -219,3 +219,9 @@ rep("this.sun.shadow.normalBias = .03;", "this.sun.shadow.normalBias = .05;")
 rep("(hashStr(x + ':' + z) % 4 === 0 ? 'sand' : 'grass')", "(vnoise(x * 1.9 + 3, z * 1.9) > .74 ? 'sand' : 'grass')")
 rep("(hashStr(x + ':' + z) % 5 === 0 ? 'rock' : 'sand')", "(vnoise(x * 1.9, z * 1.9 + 5) > .66 ? 'rock' : 'sand')")
 rep("hashStr(x + ',' + z) % 3 ? 'sand' : 'dirt'", "vnoise(x * 1.5, z * 1.5) > -.3 ? 'sand' : 'dirt'")
+
+# ---- an apron of ground around each set so the edge of the world never shows
+rep("  const grp = new THREE.Group(); grp.add(m); grp.userData.terrain = true;", """  const grp = new THREE.Group(); grp.add(m); grp.userData.terrain = true;
+  { let mn = 1e9, r = 0, g2 = 0, b2 = 0, n2 = 0; for (let i = 0; i < nx; i++) for (const j of [0, nz - 1]) { const p = (j * nx + i) * 3; mn = Math.min(mn, pos[p + 1]); r += col[p]; g2 += col[p + 1]; b2 += col[p + 2]; n2++; }
+    for (let i = 1; i < pos.length; i += 3) mn = Math.min(mn, pos[i]);
+    const ap = new THREE.Mesh(new THREE.PlaneGeometry(900, 900).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: new THREE.Color(r / n2, g2 / n2, b2 / n2), roughness: .95 })); ap.position.set((x0 + x1) / 2, mn - .06, (z0 + z1) / 2); ap.receiveShadow = true; grp.add(ap); }""")
