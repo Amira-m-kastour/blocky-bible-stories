@@ -113,8 +113,8 @@
 const FILM_HOST = /[?&]local\b/.test(location.search) ? '../films3d/' : 'https://amira-m-kastour.github.io/bible-stories-3d-films/';
 // This page shows the smooth 3D films. Story text, timings and narration are shared with the blocky site.
 window.SITE = {
-  assets: '../assets/', filmIndex: '../assets/films/index.json', thumbs: 'thumbs/', films: FILM_HOST,
-  featured: { en: FILM_HOST + 'david-goliath.en.mp4', ar: FILM_HOST + 'david-goliath.ar.mp4' }, featuredPoster: { en: 'poster.jpg', ar: 'poster.jpg' },
+  assets: '../assets/', filmIndex: '../assets/films/index.json', thumbs: 'thumbs/', films: FILM_HOST, readyList: FILM_HOST + 'ready.json',
+  featuredId: 'david-goliath', featuredPoster: { en: 'poster.jpg', ar: 'poster.jpg' },
   ui: {
     en: { title: 'Bible Stories in 3D · In tribute to Mamdouh Kastour', brand: 'Bible Stories 3D', navOther: 'Blocky version',
       lead: 'The stories he loved, from the first light of Creation to the river of life in the new Jerusalem, retold as 3D films for every generation of our family.',
@@ -127,6 +127,6 @@ window.SITE = {
   },
 };
 </script>
-<script type="module" src="../js/app.js?v=3d1"></script>
+<script type="module" src="../js/app.js?v=3d2"></script>
 </body>
 </html>

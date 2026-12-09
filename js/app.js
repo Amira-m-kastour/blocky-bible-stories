@@ -51,7 +51,7 @@ const SITE = window.SITE || {}; const A = SITE.assets || 'assets/';
 const FDIR = SITE.films || A + 'films/', TDIR = SITE.thumbs || A + 'thumbs/';
 UI.en.navOther = 'New: 3D films'; UI.ar.navOther = 'جديد: أفلام ثلاثية الأبعاد';
 if (SITE.ui) for (const l in SITE.ui) Object.assign(UI[l], SITE.ui[l]);
-const featured = l => SITE.featured ? SITE.featured[l] : (l === 'ar' ? A + 'david-and-goliath-ar.mp4' : A + 'david-and-goliath.mp4');
+const featured = l => SITE.featuredId ? filmUrl(SITE.featuredId, l) : SITE.featured ? SITE.featured[l] : (l === 'ar' ? A + 'david-and-goliath-ar.mp4' : A + 'david-and-goliath.mp4');
 const featuredPoster = l => SITE.featuredPoster ? SITE.featuredPoster[l] : (l === 'ar' ? A + 'film-poster-ar.jpg' : A + 'film-poster.jpg');
 const T = k => UI[lang][k];
 
@@ -62,6 +62,9 @@ modules.forEach((m, i) => m.default.forEach(st => STORIES.push({ ...st, section:
 const byId = new Map(STORIES.map(s => [s.id, s]));
 let FILMS = {};
 try { FILMS = await (await fetch(SITE.filmIndex || FDIR + 'index.json', { cache: 'no-cache' })).json(); } catch (e) { FILMS = {}; }
+// The 3D page lists which 3D films are ready; any story without one plays its blocky film meanwhile.
+let READY = null; if (SITE.readyList) try { READY = new Set(await (await fetch(SITE.readyList, { cache: 'no-cache' })).json()); } catch (e) { READY = null; }
+const filmUrl = (id, l) => (READY && !READY.has(id) ? A + 'films/' : FDIR) + id + '.' + l + '.mp4';
 let arLoaded = false;
 async function loadArabic() {
   if (arLoaded) return; const mods = await Promise.all(SECTIONS.map(s => import('./i18n/ar/' + s.file)));
@@ -150,12 +153,12 @@ function unloadFeatured() { const v = $('#film video'); v.pause(); v.removeAttri
 function startFilm(s) {
   film = FILMS[s.id]; filmV.hidden = false; $('#stage').style.visibility = 'hidden'; $('#titlecard').classList.add('gone');
   unloadFeatured(); showBigPlay(false);
-  filmV.muted = !prefs.voice; filmV.src = `${FDIR}${s.id}.${lang}.mp4`; filmV.load();
+  filmV.muted = !prefs.voice; filmV.src = filmUrl(s.id, lang); filmV.load();
   filmV.onended = () => { if (story === s) finish(); };
 }
 function filmLang() {
   const t = filmV.currentTime, wasPlaying = playing && !ended;
-  filmV.pause(); filmV.src = `${FDIR}${story.id}.${lang}.mp4`; filmV.load();
+  filmV.pause(); filmV.src = filmUrl(story.id, lang); filmV.load();
   filmV.addEventListener('loadedmetadata', () => { try { filmV.currentTime = t; } catch (e) { } if (wasPlaying) filmPlay(true); }, { once: true });
 }
 function stopFilm() { film = null; showBigPlay(false); filmV.pause(); filmV.hidden = true; filmV.removeAttribute('src'); filmV.load(); $('#stage').style.visibility = ''; }
